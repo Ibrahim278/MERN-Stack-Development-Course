@@ -1,1 +1,2 @@
-console.log("Hello from the MERN course!");
+const message = "Hello from the MERN course!";
+console.log(message);
