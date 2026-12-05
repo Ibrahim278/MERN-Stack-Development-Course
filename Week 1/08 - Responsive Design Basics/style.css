@@ -1,0 +1,16 @@
+/* Responsive Design Basics */
+/* This CSS file contains styles for a basic responsive design layout. */
+/* Reset*/
+@media (min-width: 768px) {
+   .container {
+       display: flex;
+       gap: 20px;
+    }
+
+@media (max-width: 1024px) {
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }   
+}
+}
