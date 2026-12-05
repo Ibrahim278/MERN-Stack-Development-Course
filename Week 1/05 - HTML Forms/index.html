@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Forms</title>
+</head>
+<body>
+    <form action="/submit" method="post">
+        <label for="username">Username:</label>
+        <input type="text" name="username" placeholder="Username" required><br></br>
+        <label for="age">Age:</label>
+        <input type="number" name="age" placeholder="Age" min="1" max="120" required><br></br>
+        <label for="email">Email:</label>
+        <input type="email" name="email" placeholder="Email" required><br></br>
+        <label for="password">Password:</label>
+        <input type="password" name="password" placeholder="Password" required><br></br>
+        <label for="dob">Date of Birth:</label>
+        <input type="date" name="dob" required><br></br>
+        <label for="feedback">Feedback:</label>
+        <textarea id="feedback" name="feedback" rows="4" cols="50" placeholder="Enter your feedback here..." required></textarea><br></br>
+        <input type="submit" value="Submit">
+    </form>
+</body>
+</html>
