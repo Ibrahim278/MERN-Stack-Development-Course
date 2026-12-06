@@ -49,12 +49,22 @@ The course goes from web fundamentals to database-driven full-stack applications
 
 ```
 MERN-Stack-Development-Course/
-├── 01-node-basics/      # Node.js warm-up exercises
+├── Week 1/
+│   ├── 01-node-basics/
+│   ├── 02 - HTML Document Structure/
+│   ├── 03 - Non Semantic Tags/
+│   ├── 04 - Semanic Tags/
+│   ├── 05 - HTML Forms/
+│   ├── 06 - CSS Fundamentals/
+│   ├── 07 - CSS Layout/
+│   ├── 08 - Responsive Design Basics/
+│   ├── 09 - CSS Grids/
+│   └── 10 - CSS Variables/
 ├── README.md
 └── .gitignore
 ```
 
-New folders are added as each module is completed, numbered in the order they're studied (`02-...`, `03-...`).
+Lessons are grouped by week and numbered in the order they're studied. New weekly folders will be added as the course progresses.
 
 ## Running the code
 
@@ -64,11 +74,11 @@ Requires [Node.js](https://nodejs.org/) (LTS).
 git clone https://github.com/Ibrahim278/MERN-Stack-Development-Course.git
 cd MERN-Stack-Development-Course
 
-# Run a Node exercise
-node 01-node-basics/app.js
+# Run the Node.js exercise
+node "Week 1/01-node-basics/app.js"
 ```
 
-For React or Express projects, go into the project folder and run `npm install` first. Then start it with `npm run dev` or `npm start`, as listed in that project's `package.json`.
+The HTML and CSS lessons are static pages; open a lesson's `index.html` file in a browser to view it. When a project includes a `package.json`, go into that project folder, run `npm install`, and use the start command listed in its scripts.
 
 ## Workflow
 
