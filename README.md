@@ -68,17 +68,28 @@ Lessons are grouped by week and numbered in the order they're studied. New weekl
 
 ## Downloading the Course and Running the Code
 
-Requires [Node.js](https://nodejs.org/) (LTS).
+### Download the course
+
+Choose either option:
+
+**Clone with Git:**
 
 ```bash
 git clone https://github.com/Ibrahim278/MERN-Stack-Development-Course.git
 cd MERN-Stack-Development-Course
+```
 
-# Run the Node.js exercise
+**Download a ZIP:** On the [GitHub repository](https://github.com/Ibrahim278/MERN-Stack-Development-Course), select **Code** → **Download ZIP**, then extract the downloaded file.
+
+### Run the lessons
+
+The Node.js exercise requires [Node.js](https://nodejs.org/) (LTS). From the repository folder, run:
+
+```bash
 node "Week 1/01-node-basics/app.js"
 ```
 
-The HTML and CSS lessons are static pages; open a lesson's `index.html` file in a browser to view it. When a project includes a `package.json`, go into that project folder, run `npm install`, and use the start command listed in its scripts.
+The HTML and CSS lessons are static pages. Open a lesson's `index.html` file in a web browser to view it; no installation is needed for these lessons.
 
 ## Workflow
 
