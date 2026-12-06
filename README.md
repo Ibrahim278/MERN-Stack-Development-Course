@@ -66,7 +66,7 @@ MERN-Stack-Development-Course/
 
 Lessons are grouped by week and numbered in the order they're studied. New weekly folders will be added as the course progresses.
 
-## Running the code
+## Downloading the Course and Running the Code
 
 Requires [Node.js](https://nodejs.org/) (LTS).
 
