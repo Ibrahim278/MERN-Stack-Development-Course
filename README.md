@@ -3,7 +3,7 @@
 Notes, exercises and projects from **Full Stack Development with MERN**, a course from the [DigiSkills Training Program](https://digiskills.pk/CourseDetails.aspx?Id=FSD404).
 
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-<a href="https://expressjs.com/"><img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/express.svg" alt="Express.js" height="20"></a>
+![Express.js](https://img.shields.io/badge/Express.js-000000?logo=express&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
