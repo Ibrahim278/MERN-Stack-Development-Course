@@ -1,0 +1,56 @@
+<!-- DOM is a programming interface for HTML and XML documents. It represents the page so that programs can change the document 
+structure, style, and content. The DOM represents the document as nodes and objects; that way, programming languages can 
+interact with the page.-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Manipulation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>DOM Manipulation</h1>
+    <p id="demo">This is a paragraph.</p>
+    <button type="button" onclick="changeText()">Click Me!</button>
+    <p class="message">This is a message.</p>
+    <ul>
+        <li>Topic 1</li>
+        <li>Topic 2</li>
+        <li>Topic 3</li>
+    </ul>
+
+    <script src="script.js">
+        let title1 = document.getElementById("demo");
+        const title = document.querySelector("#demo");
+        const message = document.querySelector(".message");
+        const topics = document.querySelectorAll("li");
+
+        message.innerHTML = "This is a new message.";
+        console.log(title1);
+        console.log(title);
+        console.log(message);
+        console.log(topics);
+
+       title1.style.color = "red";
+        title1.style.fontSize = "20px";
+
+       title.innerHTML = "This is a new paragraph.";
+        title.style.color = "blue";
+        title.style.fontSize = "25px";
+
+        topics[0].style.color = "purple";
+        topics[1].style.color = "orange";
+        topics[2].style.color = "pink";
+
+        function changeText() {
+            title1.innerHTML = "You clicked the button!";
+            title1.style.color = "green";
+            title1.style.fontSize = "30px";
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Manipulation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2 id="demo">This is a paragraph.</h2>
+  <button type="button" onclick="changeText()">Click Me!</button>
+  <p class="message">This is a message.</p>
+
+  <form id="loginForm">
+    <input type="text" id="name" placeholder="Enter your name">
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    const btn = document.querySelector("button");
+    btn.addEventListener("click", function() {
+        const title = document.querySelector("#demo");
+        title.innerHTML = "You clicked the button!";
+        title.style.color = "green";
+        title.style.fontSize = "30px";
+    });
+
+    const form = document.querySelector("#loginForm");
+    const nameInput = document.querySelector("#name");
+    const addBtn = document.querySelector("#addBtn");
+
+    addBtn.addEventListener("click", function() {
+        const list = document.querySelector("li");
+        li.textContent = nameInput.value;
+        list.append(li);
+        input.value = "";
+    });
+  </script>
+  </body>  
