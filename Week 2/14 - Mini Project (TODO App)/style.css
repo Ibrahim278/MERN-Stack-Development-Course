@@ -1,0 +1,112 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f2f2f2;
+    font-family: Arial, sans-serif;
+    color: #111;
+}
+
+.todo-card {
+    width: 430px;
+    margin: 64px auto 0;
+    padding: 20px 20px 22px;
+    background: #fff;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.13);
+}
+
+h1 {
+    margin: 0 0 18px;
+    text-align: center;
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+#todo-form {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+#todo-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 7px 8px;
+    border: 1px solid #777;
+    border-radius: 2px;
+    background: #fff;
+    font-size: 14px;
+}
+
+#todo-input:focus {
+    border-color: #555;
+    outline: none;
+}
+
+#add-button,
+.task-button {
+    height: 34px;
+    border: 1px solid #777;
+    border-radius: 2px;
+    background: #e7e7e7;
+    color: #111;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+#add-button {
+    width: 67px;
+}
+
+#todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 9px 8px;
+    background: #fff;
+    border: 1px solid #dfdfdf;
+    border-radius: 3px;
+}
+
+.task-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.todo-item.done .task-text {
+    color: #777;
+    text-decoration: line-through;
+}
+
+.task-actions {
+    display: flex;
+    gap: 0;
+    margin-left: 12px;
+}
+
+.task-button {
+    width: 51px;
+}
+
+.task-button.done-button {
+    border-right: 0;
+}
