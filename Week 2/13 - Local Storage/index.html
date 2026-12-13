@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Storage Example</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button onclick="saveData()">Save Data</button>
+    <button onclick="loadData()">Load Data</button>
+    <button onclick="clearData()">Clear Data</button>
+    <div id="output"></div>
+
+    <script>
+        function saveData() {
+            const data = { name: "John Doe", age: 30 };
+            localStorage.setItem('userData', JSON.stringify(data));
+            document.getElementById('output').innerText = 'Data saved to local storage.';
+        }
+
+        const user = {
+            name: "Jane Smith",
+            age: 25,
+            email: "jane.smith@example.com"
+        };
+        localStorage.setItem('user', JSON.stringify(user));
+    </script>
+</body>
+</html>
