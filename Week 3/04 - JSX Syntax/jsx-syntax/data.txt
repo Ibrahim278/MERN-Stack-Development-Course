@@ -1,0 +1,103 @@
+Rules
+
+// 1. JSX must return one parent element.
+// Use a div, section, or fragment when a component needs multiple elements.
+<div>
+  <h1>Heading</h1>
+  <p>Paragraph</p>
+</div>
+
+<>
+  <h1>Heading</h1>
+  <p>Paragraph</p>
+</>
+
+// 2. Every JSX tag must be closed.
+<img src="photo.jpg" alt="Photo" />
+<input type="text" />
+<br />
+
+// 3. Component names start with an uppercase letter.
+// HTML element names use lowercase letters.
+<Header />
+<p>This is a paragraph.</p>
+
+// 4. Use expressions inside curly braces.
+const name = "Ali";
+<h1>Hello, {name}</h1>
+<p>{2 + 3}</p>
+<p>{isLoggedIn ? "Welcome" : "Please log in"}</p>
+
+// 5. JavaScript attribute names use camelCase.
+// class becomes className, for becomes htmlFor.
+<div className="container">
+  <label htmlFor="email">Email</label>
+  <input id="email" />
+</div>
+
+// 6. Use camelCase for DOM event handlers.
+<button onClick={handleClick}>Click me</button>
+<input onChange={handleChange} />
+
+// 7. Style values are written as JavaScript objects.
+// CSS property names use camelCase.
+<p style={{ color: "red", backgroundColor: "yellow", fontSize: "20px" }}>
+  Styled text
+</p>
+
+// 8. JSX comments must be written inside braces.
+{
+  /* This is a JSX comment */
+}
+
+// 9. Render lists with map() and give each item a unique key.
+const items = ["Apple", "Banana", "Orange"];
+<ul>
+  {items.map((item) => (
+    <li key={item}>{item}</li>
+  ))}
+</ul>
+
+// 10. Conditional rendering can use if statements, ternary operators,
+// or logical AND (&&).
+{isLoggedIn && <p>Welcome back!</p>}
+{isLoggedIn ? <Dashboard /> : <Login />}
+
+// 11. JSX prevents direct insertion of dangerous HTML.
+// Use the value as text instead.
+<p>{userInput}</p>
+
+// 12. Conditional rendering can use JavaScript conditions inside a component.
+function Status({ isLoggedIn }) {
+  if (isLoggedIn) {
+    return <p>Welcome back!</p>;
+  }
+
+  return <p>Please log in.</p>;
+}
+
+// Conditional rendering can also use the ternary operator.
+{isLoggedIn ? <Dashboard /> : <Login />}
+
+// Logical AND renders an element only when the condition is true.
+{isLoggedIn && <p>Welcome back!</p>}
+
+// 13. React Fragments group multiple elements without adding a DOM wrapper.
+<>
+  <h2>Heading</h2>
+  <p>Paragraph</p>
+</>
+
+// The named Fragment syntax is useful when you need to import Fragment explicitly.
+import { Fragment } from "react";
+
+<Fragment>
+  <h2>Heading</h2>
+  <p>Paragraph</p>
+</Fragment>
+
+// Fragments can have a key prop when used in a list.
+<Fragment key={item.id}>
+  <dt>{item.term}</dt>
+  <dd>{item.description}</dd>
+</Fragment>
