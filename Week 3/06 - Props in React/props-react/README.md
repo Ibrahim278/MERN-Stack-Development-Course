@@ -141,9 +141,9 @@ function Student({ name, onSelect }) {
 }
 ```
 
-### Passing children
+## Children Props
 
-Content written between a component's opening and closing tags is available through the `children` prop:
+When content is placed between a component's opening and closing tags, React makes that content available to the component through the special `children` prop. This lets a component act as a reusable wrapper while its parent decides what content to display inside it.
 
 ```jsx
 <Card>
@@ -151,11 +151,49 @@ Content written between a component's opening and closing tags is available thro
 </Card>
 ```
 
+The `Card` component receives the nested paragraph as `children` and renders it:
+
 ```jsx
 function Card({ children }) {
-  return <section>{children}</section>;
+  return (
+    <section className="card">
+      {children}
+    </section>
+  );
 }
 ```
+
+`children` can be text, one or more JSX elements, or a mixture of both:
+
+```jsx
+<Card>
+  <h2>Student profile</h2>
+  <p>View the student's name, age, and grade.</p>
+  <button>View profile</button>
+</Card>
+```
+
+The wrapper can also display content around its children:
+
+```jsx
+function Card({ title, children }) {
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
+```
+
+```jsx
+<Card title="Student profile">
+  <p>Name: John Doe</p>
+  <p>Grade: A</p>
+</Card>
+```
+
+Use `children` when a component should wrap or compose content provided by its parent. If no nested content is provided, `children` is `undefined`, so render it conditionally or provide a default when needed.
 
 ## Project Example
 
