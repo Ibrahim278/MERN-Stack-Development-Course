@@ -59,12 +59,47 @@ MERN-Stack-Development-Course/
 │   ├── 07 - CSS Layout/
 │   ├── 08 - Responsive Design Basics/
 │   ├── 09 - CSS Grids/
-│   └── 10 - CSS Variables/
+│   ├── 10 - CSS Variables/
+│   ├── 11 - Tailwind CSS Introduction/
+│   ├── 12 - Layout with Tailwind/
+│   ├── 13 - Responsive Design in Tailwind/
+│   ├── 14 - Reusable Components/
+│   └── 15 - Mini Project in Tailwind CSS/
+├── Week 2/
+│   ├── 01 - JavaScript Introduction/
+│   ├── 02 - Variables and Scope/
+│   ├── 03 - Data Types/
+│   ├── 04 - Operators & Conditionals/
+│   ├── 05 - Loops & Iteration/
+│   ├── 06 - Functions/
+│   ├── 07 - Closures/
+│   ├── 08 - ES6+ Features/
+│   ├── 09 - DOM Manipulation/
+│   ├── 10 - Arrays and Methods/
+│   ├── 11 - Asynchronous JS/
+│   ├── 12 - Fetch APIs/
+│   ├── 13 - Local Storage/
+│   ├── 14 - Mini Project (TODO App)/
+│   ├── 15 - TypeScript Introduction/
+│   ├── 16 - TypeScript Data Types/
+│   ├── 17 - Functions & Annotations/
+│   ├── 18 - Objects, Arrays and Interfaces/
+│   └── 19 - Advanced Types in TypeScript/
+├── Week 3/
+│   ├── 01 - React Project Setup/
+│   ├── 02 - React Project Structure/
+│   ├── 03 - Installing Tailwind CSS in React/
+│   ├── 04 - JSX Syntax/
+│   ├── 05 - React Components/
+│   ├── 06 - Props in React/
+│   ├── 07 - State Basics/
+│   ├── 08 - Events in React/
+│   └── 09 - React Forms/
 ├── README.md
 └── .gitignore
 ```
 
-Lessons are grouped by week and numbered in the order they're studied. New weekly folders will be added as the course progresses.
+Lessons are grouped by week and numbered in the order they're studied. Week 1 covers web fundamentals, HTML, CSS and Tailwind; Week 2 covers JavaScript and TypeScript; Week 3 begins React and includes project setup, Tailwind in React, JSX, components, props, state, events and forms. Some lessons contain standalone project folders with their own dependencies and README documentation.
 
 ## Downloading the Course and Running the Code
 
@@ -90,6 +125,16 @@ node "Week 1/01-node-basics/app.js"
 ```
 
 The HTML and CSS lessons are static pages. Open a lesson's `index.html` file in a web browser to view it; no installation is needed for these lessons.
+
+React lessons built with Vite are separate projects. Move into the project folder, install its dependencies, and start its development server. For example:
+
+```bash
+cd "Week 3/04 - JSX Syntax/jsx-syntax"
+npm install
+npm run dev
+```
+
+Use the lesson project's own `package.json` scripts to build or lint it when those scripts are available.
 
 ## Workflow
 

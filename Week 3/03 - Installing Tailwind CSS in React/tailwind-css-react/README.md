@@ -1,16 +1,96 @@
-# React + Vite
+# Installing Tailwind CSS in React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project uses React with Vite and Tailwind CSS v4. Tailwind provides utility classes that you apply directly to elements to style layout, spacing, colors, typography, and responsive states.
 
-Currently, two official plugins are available:
+## Installation with Vite
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+For a new React project, create a Vite app and install its dependencies:
 
-## React Compiler
+```bash
+npm create vite@latest my-react-app -- --template react
+cd my-react-app
+npm install
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install Tailwind CSS and its Vite plugin:
 
-## Expanding the ESLint configuration
+```bash
+npm install tailwindcss @tailwindcss/vite
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Configure the Vite Plugin
+
+Add the Tailwind Vite plugin alongside the React plugin in `vite.config.js`:
+
+```js
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+The Vite plugin detects Tailwind classes in your source files and generates the corresponding CSS during development and builds.
+
+## Import Tailwind CSS
+
+Add the Tailwind import to your main stylesheet, such as `src/index.css`:
+
+```css
+@import "tailwindcss";
+```
+
+Make sure the stylesheet is imported by your React entry point. This project imports it from `src/main.jsx`:
+
+```jsx
+import './index.css';
+```
+
+## Use Utility Classes in JSX
+
+Add Tailwind utility class names using React's `className` attribute:
+
+```jsx
+function Welcome() {
+  return (
+    <main className="mx-auto max-w-xl p-6">
+      <h1 className="text-3xl font-bold text-blue-700">
+        Welcome to React
+      </h1>
+      <p className="mt-4 text-gray-700">
+        Tailwind utilities style this content.
+      </p>
+    </main>
+  );
+}
+```
+
+Utilities can be combined to compose a design. Responsive variants apply styles at specific viewport widths:
+
+```jsx
+<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+  {/* Content */}
+</div>
+```
+
+## Run and Build
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+## Tailwind CSS v4 Note
+
+This project uses the Tailwind CSS v4 Vite plugin and CSS import. The older v3 setup using `tailwind.config.js`, `postcss.config.js`, and `@tailwind base/components/utilities` is a different installation flow and is not required for this basic v4 setup.
+
+See the [Tailwind CSS installation guide for Vite](https://tailwindcss.com/docs/installation/using-vite) for more details.
