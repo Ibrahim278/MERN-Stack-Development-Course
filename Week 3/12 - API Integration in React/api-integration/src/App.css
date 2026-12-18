@@ -1,0 +1,151 @@
+.api-page {
+  width: min(960px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 48px 0;
+  text-align: left;
+}
+
+.page-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  margin: 4px 0 8px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.refresh-button,
+.status-message button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+.refresh-button:hover,
+.status-message button:hover {
+  opacity: 0.85;
+}
+
+.search-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.search-form label {
+  color: var(--text-h);
+  font-weight: 700;
+}
+
+.search-form input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  padding: 12px 14px;
+}
+
+.search-form input:focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent-bg);
+}
+
+.status-message {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 24px 0;
+  padding: 20px;
+  text-align: center;
+}
+
+.error-message {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.error-message p {
+  margin-bottom: 12px;
+}
+
+.results-count {
+  margin-bottom: 12px;
+}
+
+.user-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.user-card h3 {
+  color: var(--text-h);
+  margin: 0 0 4px;
+}
+
+.user-card p {
+  font-size: 14px;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.user-avatar {
+  display: grid;
+  flex: 0 0 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .api-page {
+    width: min(100% - 32px, 960px);
+    padding: 32px 0;
+  }
+
+  .page-header {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .user-grid {
+    grid-template-columns: 1fr;
+  }
+}
