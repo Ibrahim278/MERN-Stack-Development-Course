@@ -1,0 +1,83 @@
+.lesson {
+  width: min(720px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+  text-align: left;
+}
+
+.lesson h1 {
+  margin: 8px 0 24px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.count {
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: center;
+  margin: 16px 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-h);
+  background: var(--surface);
+  cursor: pointer;
+  font: inherit;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text-h);
+  background: var(--surface);
+  font: inherit;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .lesson {
+    padding: 32px 0;
+  }
+
+  .controls {
+    flex-direction: column;
+  }
+}
