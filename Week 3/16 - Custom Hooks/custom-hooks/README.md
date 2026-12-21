@@ -170,8 +170,123 @@ can be convenient when the Hook behaves like `useState`.
 - `src/hooks/useCounter.js` - reusable counter state and actions
 - `src/hooks/useLocalStorage.js` - browser storage state
 - `src/hooks/useToggle.js` - independent toggle state
-- `src/App.jsx` - consumes both Custom Hooks
+- `src/hooks/useTheme.js` - reads shared theme state from Context
+- `src/context/ThemeContext.js` - creates the shared theme context
+- `src/context/ThemeProvider.jsx` - provides shared theme state
+- `src/App.jsx` - demonstrates local and context-backed Hooks
+- `src/main.jsx` - wraps the app in `ThemeProvider`
 - `src/App.css` - styles the hook examples
+
+## Organizing multiple Custom Hooks
+
+Keep each Hook in its own file so it can be imported independently. As a project
+grows, group shared providers and context definitions separately from Hooks:
+
+```text
+src/
+  hooks/
+    useCounter.js
+    useLocalStorage.js
+    useToggle.js
+    useTheme.js
+  context/
+    ThemeContext.js
+    ThemeProvider.jsx
+  App.jsx
+  main.jsx
+```
+
+The `hooks` folder contains reusable behavior. A context folder contains shared
+providers and the context they expose. A Hook can use other Hooks, including
+`useContext`, to provide components with a simpler API.
+
+## Custom Hooks with the Context API
+
+Use the Context API when multiple components need the same state. Unlike calling
+a stateful Custom Hook in two components, reading from the same Context Provider
+gives those components access to the same shared value.
+
+Create the context in `src/context/ThemeContext.js`:
+
+```jsx
+import { createContext } from 'react'
+
+export const ThemeContext = createContext(null)
+```
+
+Put the provider in `src/context/ThemeProvider.jsx`:
+
+```jsx
+import { useState } from 'react'
+import { ThemeContext } from './ThemeContext.js'
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light')
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => currentTheme === 'light' ? 'dark' : 'light')
+  }
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  )
+}
+```
+
+Make a Custom Hook in `src/hooks/useTheme.js` to keep context access in one
+place and report a missing provider clearly:
+
+```jsx
+import { useContext } from 'react'
+import { ThemeContext } from '../context/ThemeContext.js'
+
+export function useTheme() {
+  const context = useContext(ThemeContext)
+
+  if (context === null) {
+    throw new Error('useTheme must be used within a ThemeProvider')
+  }
+
+  return context
+}
+```
+
+Wrap the application once in `src/main.jsx`:
+
+```jsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.jsx'
+import { ThemeProvider } from './context/ThemeProvider.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
+)
+```
+
+Components beneath the provider can call the same Hook:
+
+```jsx
+function ThemeButton() {
+  const { theme, toggleTheme } = useTheme()
+
+  return (
+    <button type="button" onClick={toggleTheme}>
+      Current theme: {theme}
+    </button>
+  )
+}
+```
+
+Use local state inside a Custom Hook when each caller should have independent
+state. Use Context when separate components need to read or update one shared
+state value, and keep the provider above all components that consume it.
 
 ## Run the project
 

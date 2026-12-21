@@ -3,32 +3,56 @@
   margin: 0 auto;
   padding: 48px 0;
   text-align: left;
+  color: var(--lesson-text);
+  background: var(--lesson-bg);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lesson[data-theme='light'] {
+  --lesson-bg: #fff;
+  --lesson-text: #3e344a;
+  --lesson-surface: #fff;
+  --lesson-border: #e5e4e7;
+  --lesson-accent: #8a2be2;
+}
+
+.lesson[data-theme='dark'] {
+  --lesson-bg: #16171d;
+  --lesson-text: #f3f4f6;
+  --lesson-surface: #23242d;
+  --lesson-border: #3b3d48;
+  --lesson-accent: #c084fc;
 }
 
 .lesson h1 {
   margin: 8px 0 24px;
 }
 
+.lesson h1,
+.lesson h2 {
+  color: var(--lesson-text);
+}
+
 .eyebrow {
-  color: var(--accent);
+  color: var(--lesson-accent);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }
 
 .card {
-  border: 1px solid var(--border);
+  border: 1px solid var(--lesson-border);
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  background: var(--lesson-surface);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 10%);
 }
 
 .count {
   font-size: 64px;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--lesson-accent);
   text-align: center;
   margin: 16px 0;
 }
@@ -40,34 +64,34 @@
 }
 
 button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--lesson-border);
   border-radius: 8px;
   padding: 10px 14px;
-  color: var(--text-h);
-  background: var(--surface);
+  color: var(--lesson-text);
+  background: var(--lesson-surface);
   cursor: pointer;
   font: inherit;
 }
 
 button:hover {
-  border-color: var(--accent);
+  border-color: var(--lesson-accent);
 }
 
 label {
   display: block;
   margin-bottom: 8px;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--lesson-text);
 }
 
 input {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--border);
+  border: 1px solid var(--lesson-border);
   border-radius: 8px;
   padding: 12px;
-  color: var(--text-h);
-  background: var(--surface);
+  color: var(--lesson-text);
+  background: var(--lesson-surface);
   font: inherit;
   margin-bottom: 12px;
 }
