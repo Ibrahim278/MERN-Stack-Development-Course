@@ -114,6 +114,29 @@ For a small list like this, memoization is not necessary in a real app; the
 example demonstrates the Hook's API. The running app includes this searchable
 product-list example as well; start it with `npm run dev`.
 
+## Built-in Hook: `useCallback`
+
+`useCallback` caches a function between renders. React returns the same
+function until one of its dependencies changes. This is useful when passing a
+callback to a memoized child, because a new function on every render can cause
+that child to render again.
+
+### Syntax
+
+```jsx
+const cachedFunction = useCallback(() => {
+  // Function body
+}, [dependency1, dependency2])
+```
+
+Include every reactive value used by the function in the dependency array.
+`useCallback` is a performance optimization; it should not be required for the
+correctness of your code.
+
+The running app demonstrates a stable callback passed to a memoized child and
+a counter callback using a functional state updater. See `src/App.jsx` and run
+the examples with `npm run dev`.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
