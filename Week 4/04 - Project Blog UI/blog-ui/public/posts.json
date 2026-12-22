@@ -1,0 +1,70 @@
+{
+  "posts": [
+    {
+      "id": 1,
+      "title": "The new creative partner: working alongside generative AI",
+      "body": "Generative AI is changing the first draft, not the value of a good idea. A closer look at how designers and writers are using these tools to explore more possibilities while keeping human judgment at the center.",
+      "detail": "The most useful creative workflows treat a model as a collaborator with a very particular skill set: it can generate options quickly, but it does not know which option matters. People bring context, taste, and the ability to ask whether a promising-looking answer is actually useful. That division of work is becoming the foundation of thoughtful AI-assisted creation.",
+      "category": "Generative AI",
+      "author": "Ibrahim Irfan",
+      "readTime": "6 min read",
+      "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Abstract glowing neural network visualization"
+    },
+    {
+      "id": 2,
+      "title": "What responsible AI looks like beyond the principles",
+      "body": "Responsible AI is built through everyday decisions: what data is collected, how systems are tested, and who can challenge an automated outcome. These practical questions make abstract principles matter.",
+      "detail": "A responsible process starts before a model is deployed. Teams need to understand the people affected by a system, document its limits, evaluate it with representative data, and provide ways to appeal consequential decisions. This work is ongoing: new uses and new evidence can change what safeguards are necessary.",
+      "category": "Responsible AI",
+      "author": "Ibrahim Irfan",
+      "readTime": "8 min read",
+      "image": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Blue digital globe representing connected technology"
+    },
+    {
+      "id": 3,
+      "title": "Small language models, big possibilities",
+      "body": "Not every useful AI needs to live in a giant data center. Smaller, specialized models can bring lower latency, lower costs, and more control to focused tasks and on-device experiences.",
+      "detail": "A smaller model can be the right choice when a task is well defined and the data should stay close to its source. Teams still need to measure quality against real use cases, but specialization can make AI more accessible in places where connectivity, budget, or privacy are constraints.",
+      "category": "Machine Learning",
+      "author": "Ibrahim Irfan",
+      "readTime": "5 min read",
+      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Close-up of a circuit board and electronic components"
+    },
+    {
+      "id": 4,
+      "title": "The human skills that matter in an AI-shaped workplace",
+      "body": "As routine tasks become easier to automate, clear communication, domain knowledge, and thoughtful problem framing become even more valuable. Here is how teams can adapt without losing sight of people.",
+      "detail": "A capable team does more than learn a new tool. It decides when not to use it, checks what it produces, and understands the consequences of acting on its recommendations. Organizations can support this by making space for learning and by keeping accountability with the people who make decisions.",
+      "category": "AI & Work",
+      "author": "Ibrahim Irfan",
+      "readTime": "7 min read",
+      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Colleagues working together around a table"
+    },
+    {
+      "id": 5,
+      "title": "A practical guide to asking better questions of AI",
+      "body": "Useful prompts start with a clear goal, enough context, and a way to judge the result. A few simple habits can make AI tools more helpful without turning every task into prompt engineering.",
+      "detail": "Start by describing the outcome you need, the audience, and any constraints that matter. Ask for a format you can evaluate, then verify important claims against reliable sources. Iteration is normal, but the final judgment should remain yours.",
+      "category": "AI Tools",
+      "author": "Ibrahim Irfan",
+      "readTime": "4 min read",
+      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Person using digital tools at a laptop"
+    },
+    {
+      "id": 6,
+      "title": "Robots are learning to work in the real world",
+      "body": "Recent progress in robotics brings perception, language, and movement closer together. The exciting question is not whether robots can do everything, but where they can safely and meaningfully help.",
+      "detail": "Physical environments are full of surprises that are difficult to capture in a clean demonstration. Useful robots need to sense changes, handle uncertainty, and stop safely when they do not know what to do. Progress depends as much on careful deployment and human oversight as on better models.",
+      "category": "Robotics",
+      "author": "Ibrahim Irfan",
+      "readTime": "6 min read",
+      "image": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1400&q=85",
+      "imageAlt": "Friendly white robot representing modern robotics"
+    }
+  ]
+}
