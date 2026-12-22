@@ -7,8 +7,8 @@ A responsive React blog UI focused on artificial intelligence and technology. Th
 - An editorial home page with a featured story and AI/technology article feed
 - Reusable header, hero, blog list, blog card, and footer components
 - Article bylines under Ibrahim Irfan, article details, and topic categories
-- Search and category filters
-- An Add Blog editor that publishes and saves new stories locally
+- Search, a category dropdown, title/recency sorting, and numbered pagination
+- An Add Blog editor that accepts an optional image URL and saves new stories locally
 - Saved stories stored in local storage
 - Loading, empty, and error states while articles load from JSON
 - A controlled newsletter form with inline feedback
@@ -108,13 +108,17 @@ The newsletter is a controlled form: its input value comes from state, `onChange
 
 An effect in `src/App.jsx` fetches the local JSON endpoint at `/posts.json` when the app loads. It checks the response and aborts the request when the effect is cleaned up. The article feed displays loading, error, empty, or success content.
 
-Search and topic filtering are derived from the current articles and controls. The pure `filterPosts` function uses array methods and has focused tests using Node's built-in test runner.
+Search and topic filtering are derived from the current articles and controls. Readers can sort the filtered feed by its existing newest-first order, reverse it, or sort titles alphabetically. The feed displays four stories per page and resets to the first page when search, topic, or sort changes. Starter articles do not include publication timestamps, so the recency options use their existing order; newly published local stories appear first.
+
+`POSTS_PER_PAGE` in `src/App.jsx` controls how many stories can be visible on one page. `paginatePosts` uses `Array.prototype.slice(start, end)` to select that page; the start index is included and the end index is excluded. For example, with four stories per page, page two uses `slice(4, 8)` to select the fifth through eighth stories. Number buttons jump directly to a page, and the feed's “Showing x–y of z stories” message confirms the number currently visible.
+
+The pure helpers in `src/utils/filterPosts.js` handle filtering, sorting, and pagination, with focused tests using Node's built-in test runner.
 
 ### 7. Add routes and persistent saved stories
 
 `react-router-dom` provides the home (`/`), blog editor (`/write`), article (`/posts/:postId`), and saved (`/saved`) pages. The Add Blog button opens the editor; publishing adds a story attributed to Ibrahim Irfan and navigates to its article page.
 
-`useLocalStorage` is a custom hook that reads and writes saved article IDs and published articles in the browser. Refreshing the page preserves them. This storage is local to the current browser and is not tied to an account.
+`useLocalStorage` is a custom hook that reads and writes saved article IDs and published articles in the browser. The Add Blog editor accepts an optional image URL; leaving it blank uses the default cover image. Refreshing the page preserves saved and published stories locally in the current browser, not in an account.
 
 ### 8. Review performance and accessibility
 
@@ -144,6 +148,7 @@ npm run build
 | State, events, and forms | `src/App.jsx`, `src/components/NewsletterForm.jsx`, `src/components/BlogEditor.jsx` |
 | Effects and asynchronous Fetch API | `src/App.jsx` |
 | Loading, empty, and error states | `src/components/BlogList.jsx`, `src/App.jsx` |
+| Search, category filtering, sorting, and pagination | `src/App.jsx`, `src/components/BlogList.jsx`, `src/utils/filterPosts.js` |
 | React Router | `src/main.jsx`, `src/App.jsx` |
 | Custom hooks and local storage | `src/hooks/useLocalStorage.js`, `src/App.jsx` |
 | `useMemo` and `React.memo` | `src/App.jsx`, `src/components/BlogCard.jsx` |
@@ -153,5 +158,5 @@ npm run build
 
 - Replace `public/posts.json` with a blog API you control.
 - Connect the newsletter form to a real service after adding consent, validation, and server-side handling.
-- Add pagination, author pages, and richer article content.
+- Add author pages and richer article content.
 - Add a backend with Express and MongoDB when the course reaches the server and database modules.

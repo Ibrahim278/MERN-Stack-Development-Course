@@ -448,34 +448,106 @@
   border-color: var(--green);
 }
 
-.category-list {
+.category-filter {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  align-items: center;
+  gap: 9px;
   margin: 22px 0 27px;
-}
-
-.category-chip {
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: transparent;
   color: var(--muted);
   font-size: 10px;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-.category-chip:hover,
-.category-chip.active {
+.feed-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: -8px 0 22px;
+}
+
+.results-summary {
+  margin: 0;
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+.sort-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.category-filter select,
+.sort-field select {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.category-filter select:focus,
+.sort-field select:focus {
   border-color: var(--green);
-  background: var(--green);
-  color: white;
+  outline: 2px solid color-mix(in srgb, var(--green) 18%, transparent);
 }
 
 .post-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 33px 25px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.page-button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+}
+
+.page-button:disabled {
+  color: var(--muted-light);
+  cursor: not-allowed;
+}
+
+.page-numbers {
+  display: flex;
+  gap: 5px;
+}
+
+.page-number {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+}
+
+.page-number:hover,
+.page-number.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
 }
 
 .sidebar {
@@ -980,8 +1052,16 @@
     box-sizing: border-box;
   }
 
-  .category-list {
+  .category-filter {
+    align-items: flex-start;
+    flex-direction: column;
     margin-top: 16px;
+  }
+
+  .feed-controls {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .sidebar {

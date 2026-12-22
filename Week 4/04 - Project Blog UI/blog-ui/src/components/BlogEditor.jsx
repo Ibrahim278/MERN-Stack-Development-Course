@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 const initialDraft = {
   title: '',
   category: 'Generative AI',
+  imageUrl: '',
   body: '',
   detail: '',
 }
@@ -57,6 +58,18 @@ export default function BlogEditor({ onPublish }) {
             placeholder="e.g. Responsible AI"
             required
           />
+        </div>
+        <div className="form-field">
+          <label htmlFor="blog-image-url">Image URL</label>
+          <input
+            id="blog-image-url"
+            name="imageUrl"
+            type="url"
+            value={draft.imageUrl}
+            onChange={handleChange}
+            placeholder="https://example.com/image.jpg"
+          />
+          <span className="field-hint">Optional. Leave blank to use the default cover image.</span>
         </div>
         <div className="form-field">
           <label htmlFor="blog-body">Short introduction</label>

@@ -9,8 +9,10 @@ import Hero from './components/Hero.jsx'
 import NewsletterForm from './components/NewsletterForm.jsx'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { createBlogPost } from './utils/createBlogPost.js'
-import { filterPosts } from './utils/filterPosts.js'
+import { filterPosts, paginatePosts, sortPosts } from './utils/filterPosts.js'
 import './App.css'
+
+const POSTS_PER_PAGE = 4
 
 function App() {
   const [remotePosts, setRemotePosts] = useState([])
@@ -124,6 +126,8 @@ function HomePage({
 }) {
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
+  const [sortBy, setSortBy] = useState('newest')
+  const [currentPage, setCurrentPage] = useState(1)
   const filteredPosts = useMemo(
     () => filterPosts(posts, query, selectedCategory),
     [posts, query, selectedCategory],
@@ -133,6 +137,29 @@ function HomePage({
   const visiblePosts = featuredPost
     ? filteredPosts.filter((post) => post.id !== featuredPost.id)
     : filteredPosts
+  const sortedPosts = useMemo(
+    () => sortPosts(visiblePosts, sortBy),
+    [visiblePosts, sortBy],
+  )
+  const pagination = useMemo(
+    () => paginatePosts(sortedPosts, currentPage, POSTS_PER_PAGE),
+    [sortedPosts, currentPage],
+  )
+
+  function changeQuery(nextQuery) {
+    setQuery(nextQuery)
+    setCurrentPage(1)
+  }
+
+  function changeCategory(nextCategory) {
+    setSelectedCategory(nextCategory)
+    setCurrentPage(1)
+  }
+
+  function changeSort(nextSort) {
+    setSortBy(nextSort)
+    setCurrentPage(1)
+  }
 
   return (
     <main className="page-shell">
@@ -143,7 +170,13 @@ function HomePage({
       />
       <section className="content-grid" aria-label="AI and technology stories">
         <BlogList
-          posts={visiblePosts}
+          posts={pagination.posts}
+          totalPosts={sortedPosts.length}
+          page={pagination.page}
+          pageCount={pagination.pageCount}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          onPageChange={setCurrentPage}
           categories={categories}
           requestState={requestState}
           requestError={requestError}
@@ -151,9 +184,11 @@ function HomePage({
           savedIds={savedIds}
           onToggleSaved={onToggleSaved}
           query={query}
-          onQueryChange={setQuery}
+          onQueryChange={changeQuery}
           selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
+          onCategoryChange={changeCategory}
+          sortBy={sortBy}
+          onSortChange={changeSort}
         />
         <aside className="sidebar">
           <div className="sidebar-note">
@@ -176,7 +211,7 @@ function HomePage({
                     key={category}
                     type="button"
                     onClick={() => {
-                      setSelectedCategory(category)
+                      changeCategory(category)
                       window.scrollTo({ top: 0, behavior: 'smooth' })
                     }}
                   >
