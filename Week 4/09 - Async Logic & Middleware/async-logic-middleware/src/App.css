@@ -1,0 +1,159 @@
+.app-shell {
+  width: min(100% - 40px, 900px);
+  margin: 0 auto;
+  padding: 48px 0 72px;
+}
+
+.app-header {
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 7vw, 3.8rem);
+  letter-spacing: -0.05em;
+}
+
+.app-header > p:last-child {
+  margin-top: 10px;
+}
+
+.users-panel,
+.middleware-note {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.panel-heading h2,
+.middleware-note h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.25rem;
+}
+
+.panel-heading p,
+.middleware-note p {
+  margin-top: 6px;
+  font-size: 0.92rem;
+}
+
+.load-button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.load-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.load-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.load-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.status-message,
+.error-message {
+  margin-top: 22px;
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--code-bg);
+}
+
+.error-message {
+  color: var(--danger);
+}
+
+.result-count {
+  margin-top: 22px;
+  font-size: 0.9rem;
+}
+
+.user-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.user-card h3 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+  font-size: 1rem;
+}
+
+.user-card p {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.user-card p + p {
+  margin-top: 4px;
+}
+
+.middleware-note {
+  margin-top: 20px;
+  box-shadow: none;
+}
+
+.middleware-note code {
+  font-size: 0.85em;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    width: min(100% - 28px, 900px);
+    padding-top: 32px;
+  }
+
+  .users-panel,
+  .middleware-note {
+    padding: 18px;
+  }
+
+  .panel-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
