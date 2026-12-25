@@ -170,6 +170,190 @@ they need. Redux Toolkit is the recommended way to write Redux today; it uses
 Immer internally, so reducer code can use its supported mutation-like syntax
 while still producing immutable updates.
 
+## Redux fundamentals
+
+Redux provides a centralized state container for application data that changes
+over time. It is not a replacement for React state or Context: a Redux store is
+usually most useful when several features need the same state or state changes
+need a predictable update and debugging model.
+
+The core Redux terms are:
+
+- **Store**: the single object that holds the application state and provides
+  dispatching, subscription, and state access.
+- **State**: the complete store value. Treat it as read-only and do not modify
+  nested objects or arrays directly.
+- **Action**: a plain JavaScript object that describes what happened. It normally
+  has a `type` and may include a `payload`.
+- **Reducer**: a pure function that receives the current state and an action,
+  then returns the next state. It must not perform network requests, mutate
+  input state, or use unpredictable values such as random numbers.
+- **Dispatch**: the process of sending an action to the store.
+- **Selector**: a function that reads or derives a value from store state.
+- **Slice**: a Redux Toolkit concept that groups one piece of state, its
+  reducer functions, and generated action creators.
+- **Middleware**: code between dispatch and the reducer. Redux Toolkit's
+  asynchronous thunk middleware handles async logic such as API requests.
+
+The Redux data flow is predictable:
+
+1. A component calls a function such as `dispatch(savePost(post))`.
+2. The store passes the action and current state to the matching reducer.
+3. The reducer calculates and returns immutable next state.
+4. React-Redux notifies subscribed components when selected state changes.
+5. Components use `useSelector` to read state and `useDispatch` to update it.
+
+### Redux Toolkit example: post state
+
+Redux Toolkit (`@reduxjs/toolkit`) reduces the boilerplate required by original
+Redux. The following slice owns a collection of saved post IDs:
+
+```jsx
+import { createSlice } from '@reduxjs/toolkit'
+
+const savedPostsSlice = createSlice({
+  name: 'savedPosts',
+  initialState: [],
+  reducers: {
+    toggleSaved(state, action) {
+      const postId = action.payload
+      const index = state.indexOf(postId)
+
+      if (index === -1) {
+        state.push(postId)
+      } else {
+        state.splice(index, 1)
+      }
+    },
+  },
+})
+
+export const { toggleSaved } = savedPostsSlice.actions
+export default savedPostsSlice.reducer
+```
+
+This syntax looks like direct mutation because Redux Toolkit uses Immer to
+calculate immutable updates. You must not return an array when using
+mutation-like updates in the same case, and the reducer still must not mutate
+state from outside the slice.
+
+Create one store and provide it at the root of the React application:
+
+```jsx
+import { configureStore } from '@reduxjs/toolkit'
+import { Provider } from 'react-redux'
+import savedPostsReducer from './savedPostsSlice'
+
+const store = configureStore({
+  reducer: {
+    savedPosts: savedPostsReducer,
+  },
+})
+
+function App() {
+  return (
+    <Provider store={store}>
+      {/* application routes and components */}
+    </Provider>
+  )
+}
+```
+
+A component then selects and dispatches state:
+
+```jsx
+import { useDispatch, useSelector } from 'react-redux'
+import { toggleSaved } from './savedPostsSlice'
+
+function BookmarkButton({ postId }) {
+  const dispatch = useDispatch()
+  const isSaved = useSelector((state) =>
+    state.savedPosts.includes(postId),
+  )
+
+  return (
+    <button type="button" onClick={() => dispatch(toggleSaved(postId))}>
+      {isSaved ? 'Remove bookmark' : 'Save post'}
+    </button>
+  )
+}
+```
+
+### Selectors and derived state
+
+Use selectors to centralize state lookups instead of duplicating expressions
+throughout components:
+
+```jsx
+export const selectSavedPosts = (state) => state.savedPosts
+
+export const selectIsSaved = (postId) => (state) =>
+  state.savedPosts.includes(postId)
+```
+
+For expensive derived values, Redux Toolkit exports `createSelector`, which
+memoizes the result until its input selectors return new values. Do not store
+data that can be calculated directly from existing state unless caching or
+normalization provides a clear benefit.
+
+### Async work
+
+Network requests and other async work generally belong outside reducer
+functions. Redux Toolkit provides `createAsyncThunk` for standard
+request-status state:
+
+```jsx
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+
+export const loadPosts = createAsyncThunk('posts/loadPosts', async () => {
+  const response = await fetch('/posts.json')
+  if (!response.ok) {
+    throw new Error('Could not load posts')
+  }
+  return response.json()
+})
+
+const postsSlice = createSlice({
+  name: 'posts',
+  initialState: { items: [], status: 'idle', error: null },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadPosts.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(loadPosts.fulfilled, (state, action) => {
+        state.status = 'succeeded'
+        state.items = action.payload
+      })
+      .addCase(loadPosts.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = action.error.message
+      })
+  },
+})
+
+export default postsSlice.reducer
+```
+
+The component dispatches `loadPosts()` once at the appropriate lifecycle point
+and renders a loading, success, empty, or error state. Keep API retry and
+display logic separate from reducer state when possible.
+
+### Common Redux best practices
+
+- Keep state minimal and normalize deeply nested or duplicated collections.
+- Use one slice per related feature, rather than a single enormous reducer.
+- Give actions descriptive, past-tense names such as `posts/postAdded` or
+  `cart/itemRemoved`.
+- Use `useSelector` to read only the state needed by a component.
+- Use immutable updates; Redux Toolkit handles this safely with Immer.
+- Do not dispatch an action just to perform a side effect without representing
+  the event or data flow clearly.
+- Use Redux DevTools and Redux Toolkit middleware to inspect dispatched actions
+  and state changes.
+
 ### Quick decision guide
 
 1. Is only one component using the value? Keep it local with `useState`.
@@ -220,3 +404,5 @@ projects provide `npm run lint` and `npm run build`.
    whether `memo`, `useMemo`, or `useCallback` is useful.
 5. Explain which blog values are local to the home page and which need to be
    shared with other routes.
+6. Sketch a Redux Toolkit slice for the blog's saved posts, including state,
+   actions, selectors, and a loading/error state for fetching posts.
