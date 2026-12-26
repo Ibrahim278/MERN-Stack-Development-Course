@@ -13,7 +13,75 @@ By the end of the week, you should be able to:
 - Explain the difference between local and shared (global) application state.
 - Choose between component state, Context, and Redux for shared data.
 - Understand when `React.memo` can skip rendering a component.
+- Use Redux Toolkit actions, reducers, Hooks, and async thunks to manage shared
+  application state.
+- Normalize related Redux entities and derive view data without duplicating
+  state.
 - Trace how state, routing, forms, persistence, and API data work in the blog UI.
+- Explain how Node.js and npm support a modern React development workflow.
+- Explain how the call stack and event loop schedule asynchronous callbacks.
+
+## Node.js concepts in the React workflow
+
+**Node.js** is a JavaScript runtime built on Chrome's V8 engine. It runs
+JavaScript outside a web browser and provides server-side APIs for tasks such
+as reading files, working with paths, and creating HTTP servers.
+
+In this week, Node.js mainly runs the development tools: Vite starts the local
+development server and builds the frontend assets. The React app itself runs
+in the browser. This distinction matters: code that uses browser APIs such as
+the DOM or `localStorage` belongs in the browser, while a Node.js backend can
+use Node APIs and handle server-side work.
+
+Key concepts you'll see in this workflow:
+
+- **npm and packages:** npm installs project dependencies and runs the scripts
+  defined in `package.json`. For example, `npm run dev` starts Vite.
+  `package-lock.json` records the resolved dependency versions so installs can
+  be reproduced.
+- **Modules:** JavaScript files share code through `import` and `export`.
+  Packages provide reusable modules that the project can install and import.
+- **Asynchronous work:** Node.js uses an event loop to coordinate operations
+  such as network and file I/O without blocking while each operation waits.
+  Promises and `async`/`await` are common ways to work with those results; see
+  the call-stack and event-loop section below for callback ordering.
+
+This week does not build a Node.js API server; it introduces the runtime and
+package workflow used by the React projects and by later full-stack work.
+
+## Call stack and event loop
+
+The **call stack** tracks the functions JavaScript is currently executing.
+Calling a function pushes a frame onto the stack; returning removes it. Since
+the stack is last-in, first-out, a nested function finishes before its caller
+continues. Synchronous JavaScript runs to completion: an asynchronous callback
+does not interrupt code already on the stack.
+
+The browser provides host APIs for timers, network requests, and user events.
+When one of these operations is ready, its callback is queued. The **event
+loop** coordinates those queues with the call stack: after the current stack
+empties, Promise handlers in the **microtask queue** run before the browser
+starts the next **task**, such as a timer callback.
+
+```js
+console.log('A: synchronous start')
+
+setTimeout(() => console.log('D: timer task'), 0)
+Promise.resolve().then(() => console.log('C: Promise microtask'))
+
+console.log('B: synchronous end')
+```
+
+The output is `A: synchronous start`, `B: synchronous end`,
+`C: Promise microtask`, then `D: timer task`. The `setTimeout` delay of `0`
+does not make its callback immediate; it can run only after the stack is clear
+and the browser processes its task. Long synchronous work therefore delays
+input handling, painting, and queued callbacks.
+
+These same basic ideas apply in Node.js, although Node.js has its own runtime
+APIs and event-loop details. The interactive
+[Event Loops lesson](<./12 - Event Loops/event-loops/README.md>) steps through
+the call stack and runs this Promise-versus-timer ordering example.
 
 ## Lessons
 
@@ -89,6 +157,27 @@ Notes**, a responsive AI and technology blog interface. Explore:
 New posts and saved post IDs live in the current browser's local storage; this
 project does not use a backend or account system. The newsletter form is a
 front-end demonstration and does not send email.
+
+### 5–10. Redux and advanced state patterns
+
+These lessons progress from a basic store to normalized, reusable Redux
+patterns. Each is a separate Vite project with its own dependencies:
+
+| Lesson | Project folder | What to explore |
+|---|---|---|
+| **5. Redux Setup** | `05 - Redux Setup/redux-setup` | Configure a Redux Toolkit store, wrap the app in React-Redux's `<Provider>`, and connect a counter with `useSelector` and `useDispatch`. |
+| **6. Actions & Action Creators** | `06 - Actions & Action Creators/redux-setup` | See `createSlice` generate action creators; dispatch actions with and without payloads, including `addTen`, `incrementByAmount`, and `setValue`. |
+| **7. Reducers** | `07 - Reducers/reducers` | Follow blog add, update, like, and delete actions through reducers to the rendered post list. |
+| **8. Redux Hooks** | `08 - Redux Hooks/redux-hooks` | Use `useSelector` and `useDispatch` in a blog app; inspect `useStore` as an advanced, non-subscribing escape hatch. |
+| **9. Async Logic & Middleware** | `09 - Async Logic & Middleware/async-logic-middleware` | Fetch users with `createAsyncThunk`, handle pending/fulfilled/rejected actions, and observe a development-only action-type logger. |
+| **10. Advanced Redux Patterns** | `10 - Advanced Redux Patterns/advanced-redux-patterns` | Normalize users and posts with entity adapters, reuse common slice reducers, select entities by ID, and search with derived state. |
+
+Across these examples, keep canonical data in the store and derive display
+values from it. Normalized user and blog records avoid copying author details
+into posts; a post stores a `userId` reference. Read only the state a component
+needs with `useSelector`. Use memoized selectors or `useMemo` when a derived
+calculation or stable reference prevents meaningful repeated work; memoization
+is an optimization, not a requirement for correctness.
 
 ## State management: local state and global state
 
@@ -345,9 +434,12 @@ display logic separate from reducer state when possible.
 
 - Keep state minimal and normalize deeply nested or duplicated collections.
 - Use one slice per related feature, rather than a single enormous reducer.
+- Keep server/entity data separate from transient UI state such as search text.
 - Give actions descriptive, past-tense names such as `posts/postAdded` or
   `cart/itemRemoved`.
 - Use `useSelector` to read only the state needed by a component.
+- Prefer selectors that return stable references; avoid creating new arrays or
+  objects on each selector call unless the result is memoized.
 - Use immutable updates; Redux Toolkit handles this safely with Immer.
 - Do not dispatch an action just to perform a side effect without representing
   the event or data flow clearly.
@@ -382,6 +474,14 @@ npm install
 npm run dev
 ```
 
+The Redux Hooks project can be started similarly:
+
+```bash
+cd "Week 4/08 - Redux Hooks/redux-hooks"
+npm install
+npm run dev
+```
+
 The blog UI also provides tests:
 
 ```bash
@@ -406,3 +506,7 @@ projects provide `npm run lint` and `npm run build`.
    shared with other routes.
 6. Sketch a Redux Toolkit slice for the blog's saved posts, including state,
    actions, selectors, and a loading/error state for fetching posts.
+7. In the advanced Redux project, load posts before users and observe how the
+   author lookup updates when normalized user entities arrive.
+8. Use React DevTools to compare renders while searching posts, then explain
+   which values are selected, memoized, or derived rather than stored.
