@@ -1,0 +1,15 @@
+{
+  "name": "14---npm-basics",
+  "version": "1.0.0",
+  "description": "",
+  "main": "npm basics.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node \"npm basics.js\"",
+    "dev": "nodemon \"npm basics.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
