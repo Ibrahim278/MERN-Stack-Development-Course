@@ -1,0 +1,14 @@
+{
+  "name": "03---controller-patterns",
+  "version": "1.0.0",
+  "description": "Express controller patterns lesson",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
