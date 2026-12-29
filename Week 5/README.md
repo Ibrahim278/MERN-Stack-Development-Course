@@ -8,9 +8,11 @@ organizes related routes into separate modules; and
 [`03 - Controller Patterns`](./03%20-%20Controller%20Patterns/) separates
 route definitions from request-handling functions;
 [`04 - Request Objects`](./04%20-%20Request%20Objects/) explores the
-information Express makes available on each request; and
+information Express makes available on each request;
 [`05 - Response Objects`](./05%20-%20Response%20Objects/) demonstrates how
-Express sends results back to clients.
+Express sends results back to clients; and
+[`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/) shows how to run
+reusable request-processing functions before route controllers.
 
 ## Learning goals
 
@@ -25,6 +27,8 @@ By the end of these lessons, you should be able to:
 - Separate route matching from controller request and response handling.
 - Inspect request method, URL, parameters, query values, headers, and body.
 - Send response bodies, set status codes and headers, and redirect clients.
+- Write middleware that examines or modifies requests, responds early, or
+  passes control to the next middleware or route handler.
 
 ## Routing basics
 
@@ -165,6 +169,40 @@ multiple responses. The response lesson's endpoints are mounted at
 different response types; `POST /api/responses` returns the submitted JSON
 with status `201 Created`. The POST example does not persist the data.
 
+## Custom middleware
+
+Middleware is a function that runs during the request-response cycle. In
+Express, a middleware function receives `req`, `res`, and `next`. It can
+inspect or add request information, perform work such as logging, send a
+response and stop processing, or call `next()` to pass control onward.
+
+The [`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/) lesson
+demonstrates two application-wide middleware functions registered in
+`index.js` with `app.use()`:
+
+- `requestLogger` records each request's method, URL, response status, and
+  elapsed time when the response finishes. It calls `next()` so the request
+  can continue.
+- `requestMetadata` adds a unique request ID and receive timestamp to `req`,
+  and sets an `X-Request-Id` response header before calling `next()`.
+
+Middleware order matters: the application installs these functions and
+`express.json()` before mounting the lesson router, so routes and controllers
+can use the request metadata and parsed JSON body. The `POST /tasks` route also
+uses `validateTask` as route-specific middleware. It rejects a missing or
+blank task title with `400 Bad Request`; otherwise, it stores a trimmed title
+on `req.validatedTaskTitle` and calls `next()` to reach the controller.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/middleware/info` | Returns metadata added by global middleware. |
+| `POST` | `/api/middleware/tasks` | Validates a JSON `title` before the controller returns `201 Created`. |
+| Any unmatched request | — | Returns the application's `404` JSON response. |
+
+This illustrates that middleware can be global or attached to a route, and
+that a middleware which sends a response must not call `next()` afterward.
+The example validates input but does not save tasks.
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -198,6 +236,12 @@ npm start
 
 ```bash
 cd "Week 5/05 - Response Objects"
+npm install
+npm start
+```
+
+```bash
+cd "Week 5/06 - Custom Middleware"
 npm install
 npm start
 ```

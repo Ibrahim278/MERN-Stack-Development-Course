@@ -1,0 +1,14 @@
+{
+  "name": "06---custom-middleware",
+  "version": "1.0.0",
+  "description": "Express custom middleware lesson",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
