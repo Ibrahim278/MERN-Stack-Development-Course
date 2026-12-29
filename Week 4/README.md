@@ -19,7 +19,10 @@ By the end of the week, you should be able to:
   state.
 - Trace how state, routing, forms, persistence, and API data work in the blog UI.
 - Explain how Node.js and npm support a modern React development workflow.
+- Describe Node.js ES modules, CommonJS, and built-in modules.
 - Explain how the call stack and event loop schedule asynchronous callbacks.
+- Set up a basic Express server and define route handlers.
+- Explain middleware order and use Express built-in middleware.
 
 ## Node.js concepts in the React workflow
 
@@ -39,15 +42,326 @@ Key concepts you'll see in this workflow:
   defined in `package.json`. For example, `npm run dev` starts Vite.
   `package-lock.json` records the resolved dependency versions so installs can
   be reproduced.
-- **Modules:** JavaScript files share code through `import` and `export`.
-  Packages provide reusable modules that the project can install and import.
 - **Asynchronous work:** Node.js uses an event loop to coordinate operations
   such as network and file I/O without blocking while each operation waits.
   Promises and `async`/`await` are common ways to work with those results; see
   the call-stack and event-loop section below for callback ordering.
 
+### Node.js modules
+
+A **module** is a file or package with its own scope that can export values for
+other modules to use. Node.js supports two module systems:
+
+- **ES modules (ESM)** use `export` and `import`. Node treats `.mjs` files as
+  ESM. It also treats `.js` files as ESM when the closest `package.json`
+  declares `"type": "module"`; the Week 4 projects use this setting. Relative
+  ESM imports include the file extension, such as `./math.js`.
+- **CommonJS (CJS)** uses `module.exports` and `require()`. Use `.cjs` to
+  explicitly mark a CommonJS file, including inside a package configured with
+  `"type": "module"`.
+
+The `13 - Node JS Modules` project demonstrates both systems. Its
+`package.json` sets `"type": "module"`, so Node interprets `.js` files as ES
+modules; `.cjs` files remain CommonJS in the same package.
+
+For ESM, `math.js` exports named functions:
+
+```js
+// math.js
+export function add(a, b) {
+  return a + b
+}
+
+export function subtract(a, b) {
+  return a - b
+}
+```
+
+`modules.js` imports those named exports using a relative path with the `.js`
+extension:
+
+```js
+import { add, subtract } from './math.js'
+
+console.log(add(5, 3))
+console.log(subtract(10, 4))
+```
+
+For CommonJS, `math.cjs` exports the same functions with `module.exports`, and
+`commonjs.cjs` loads them with `require('./math.cjs')`.
+
+Run both examples from the project folder:
+
+```bash
+npm run start:esm
+npm run start:cjs
+```
+
+The default `npm start` also runs the ESM example. Node.js provides built-in
+modules, such as `node:path` and `node:fs/promises`, which do not need to be
+installed with npm. Third-party packages are installed as project dependencies
+and imported by package name. Node-only built-ins cannot be used directly by
+browser code; frontend tools such as Vite bundle browser-compatible modules
+for the client.
+
 This week does not build a Node.js API server; it introduces the runtime and
 package workflow used by the React projects and by later full-stack work.
+
+## NPM basics
+
+**npm** is the Node.js package manager. It manages third-party packages,
+project dependencies, executable tools, and reusable commands. A package is
+distributed code that another project can install and import.
+
+The `14 - NPM Basics` folder contains a small CommonJS example:
+
+```js
+const chalk = require('chalk')
+
+const message = chalk.blue('Hello, world!')
+console.log(message)
+```
+
+Before running the example, npm creates the project metadata and installs the
+dependency:
+
+```bash
+cd "Week 4/14 - NPM Basics"
+npm install chalk
+npm start
+```
+
+This adds `chalk` to `package.json` and records the resolved dependency tree in
+`package-lock.json`. The example uses CommonJS, so install a CommonJS-compatible
+major version of Chalk, such as Chalk 4.
+
+```bash
+npm install chalk@4
+```
+
+### `package.json`
+
+`package.json` is the package manifest. It describes a project and defines how
+to run it. The NPM Basics manifest includes:
+
+- `name` and `version`: identify the package.
+- `main`: identifies the package entry file.
+- `scripts`: defines named commands.
+- `dependencies`: lists packages required by the application at runtime.
+- `devDependencies`: lists tools needed during development, but not normally
+  by the deployed application.
+- `type`: sets the module system for `.js` files. This project uses
+  `"commonjs"`.
+
+Initialize a new package without interactive prompts with:
+
+```bash
+npm init -y
+```
+
+### Dependencies and lockfiles
+
+Install a runtime dependency and save it automatically:
+
+```bash
+npm install express
+npm install express --save
+```
+
+Install a development tool:
+
+```bash
+npm install nodemon --save-dev
+```
+
+The first install creates `node_modules/`, where npm stores packages, and
+`package-lock.json`, which records exact resolved versions. Commit
+`package-lock.json` so that `npm install` creates reproducible dependency
+trees. `node_modules/` should normally be excluded from Git.
+
+npm follows semantic version ranges. For example, `"^4.1.2"` permits compatible
+updates within major version 4. A lockfile still controls the exact version
+used during a fresh install until dependencies are intentionally updated.
+Useful update commands include:
+
+```bash
+npm outdated
+npm update
+npm uninstall package-name
+```
+
+### npm scripts
+
+Scripts in `package.json` provide short, consistent project commands:
+
+```json
+{
+  "scripts": {
+    "start": "node \"npm basics.js\"",
+    "dev": "nodemon \"npm basics.js\""
+  }
+}
+```
+
+Run a script with:
+
+```bash
+npm start
+npm run dev
+```
+
+`npm start` is a shorthand for `npm run start`. `npm test` is also a common
+short command; every other script is run with `npm run <name>`.
+
+Local project binaries from `node_modules/.bin` are available inside npm
+scripts, so tools such as Nodemon do not need to be installed globally. The
+`npx` command can execute an npm package binary in a project or download a
+temporary package when it is not already installed.
+
+## Express setup
+
+**Express** is a Node.js web framework for creating HTTP servers and APIs.
+It provides route matching, response helpers, middleware, and a clear request
+and response lifecycle. The `15 - Express Setup` lesson uses CommonJS:
+
+```bash
+cd "Week 4/15 - Express Setup"
+npm install express
+npm install --save-dev nodemon
+node index.js
+```
+
+Nodemon can restart the server after file changes:
+
+```bash
+npx nodemon index.js
+```
+
+Then open `http://localhost:3000/` or `http://localhost:3000/about`.
+Stop the server with `Ctrl+C`.
+
+### Creating an application
+
+Import Express, create an application, choose a port, and start the HTTP
+server:
+
+```js
+const express = require('express')
+const app = express()
+const PORT = 3000
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`)
+})
+```
+
+`express()` creates the application object. `app.listen()` starts the server
+and begins accepting network requests. A route defines a method and path, so
+`app.get('/about', ...)` handles HTTP GET requests to `/about`.
+
+```js
+app.get('/', (req, res) => {
+  res.send('Hello, World!')
+})
+
+app.get('/about', (req, res) => {
+  res.send('This is the about page.')
+})
+```
+
+The request object is `req` and the response object is `res`. `req` contains
+details such as the URL, parameters, query string, headers, and parsed body.
+`res.send()` sends a response to the client, while methods such as
+`res.json()` send JavaScript data as JSON.
+
+### Express middleware
+
+**Middleware** is a function that runs in the request-response cycle. It can
+inspect or modify `req` and `res`, finish a response, call the next middleware,
+or pass an error forward.
+
+```js
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`)
+  next()
+})
+```
+
+The `next` function continues to the next matching middleware or route.
+Without `next()`, an incomplete middleware can leave the request unanswered.
+Sending a response can also end the chain. Middleware registered with
+`app.use()` usually applies to every matching path below it, while
+`app.get()`, `app.post()`, and the other route methods handle only their HTTP
+method and path.
+
+Middleware order matters. Express runs matching middleware in the order it is
+registered:
+
+1. Parse or validate the request.
+2. Add application data or authentication.
+3. Handle routes.
+4. Handle unmatched routes.
+5. Handle errors.
+
+For a JSON API, register `express.json()` before the routes that read
+`req.body`:
+
+```js
+app.use(express.json())
+
+app.post('/users', (req, res) => {
+  res.status(201).json(req.body)
+})
+```
+
+### Express built-in middleware
+
+Express includes middleware functions for common HTTP request tasks:
+
+- `express.json()` parses incoming JSON bodies and stores them in `req.body`.
+- `express.urlencoded({ extended: true })` parses form-encoded bodies from
+  HTML forms.
+- `express.static('public')` serves files from a directory as static assets.
+- `express.text()` parses a plain-text body.
+- `express.raw()` parses a binary body as a Buffer.
+
+Built-in middleware is configured with `app.use()`:
+
+```js
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use(express.static('public'))
+```
+
+Other middleware can come from npm packages or can be application-specific.
+Third-party packages such as `cors`, `helmet`, or `morgan` are installed
+separately and registered with `app.use()`.
+
+### 404 and error middleware
+
+Place a 404 handler after the routes so it receives requests that no route
+matched:
+
+```js
+app.use((req, res) => {
+  res.status(404).send('404 Not Found')
+})
+```
+
+An error-handling middleware has four arguments. It normally appears after
+the other middleware and routes:
+
+```js
+app.use((err, req, res, next) => {
+  console.error(err.stack)
+  res.status(500).send('Something went wrong!')
+})
+```
+
+Pass an error to Express with `next(err)`. In the lesson, the final 404 handler
+does not call `next()` because it sends a response directly. The error handler
+is only called for errors passed to `next(err)` or exceptions Express catches.
+Do not expose internal stack traces or secrets to clients in production.
 
 ## Call stack and event loop
 
@@ -157,6 +471,23 @@ Notes**, a responsive AI and technology blog interface. Explore:
 New posts and saved post IDs live in the current browser's local storage; this
 project does not use a backend or account system. The newsletter form is a
 front-end demonstration and does not send email.
+
+### 11–15. NPM and Node.js support topics
+
+These final lessons add the package and runtime concepts used by the React
+and Node.js projects:
+
+- `12 - Event Loops` demonstrates the call stack, Promise microtasks, and task
+ queues.
+- `13 - Node JS Modules` demonstrates ES module and CommonJS imports.
+- `14 - NPM Basics` demonstrates `package.json`, npm scripts, dependencies,
+ `node_modules`, lockfiles, and the Chalk package.
+- `15 - Express Setup` demonstrates an Express server, route handlers,
+ middleware order, built-in body parsers, static files, and 404/error handlers.
+
+When working in `14 - NPM Basics`, run npm commands from that lesson folder.
+Installing packages there only affects that project, while React lesson
+projects have separate dependency installations.
 
 ### 5–10. Redux and advanced state patterns
 
@@ -493,6 +824,16 @@ npm run build
 Run these commands from `Week 4/04 - Project Blog UI/blog-ui`. Other lesson
 projects provide `npm run lint` and `npm run build`.
 
+The Express lesson is a Node.js server rather than a Vite project:
+
+```bash
+cd "Week 4/15 - Express Setup"
+npm install
+node index.js
+```
+
+Use `npx nodemon index.js` to restart the server whenever source files change.
+
 ## Suggested practice
 
 1. Add a new Custom Hook for one repeated piece of UI behavior.
@@ -510,3 +851,8 @@ projects provide `npm run lint` and `npm run build`.
    author lookup updates when normalized user entities arrive.
 8. Use React DevTools to compare renders while searching posts, then explain
    which values are selected, memoized, or derived rather than stored.
+9. Start the Express lesson and test `/` and `/about` in a browser.
+10. Add a JSON POST route and test whether `express.json()` correctly populates
+    `req.body`.
+11. Add a custom logging middleware before the routes and verify its order of
+    execution for successful and unmatched requests.
