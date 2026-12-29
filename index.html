@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A simple daily task list for organizing your day.">
+    <title>My Daily Tasks</title>
+</head>
+<body>
+    <header>
+        <p>DAILY PLANNER</p>
+        <h1>My Daily Tasks</h1>
+        <p>A little progress each day adds up to a lot.</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="add-task-heading">
+            <h2 id="add-task-heading">Add a task</h2>
+            <form>
+                <label for="task-title">Task title</label>
+                <input id="task-title" name="title" type="text" placeholder="What needs to get done?">
+
+                <label for="task-date">Due date</label>
+                <input id="task-date" name="dueDate" type="date">
+
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+
+                <button type="button">Add Task</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="task-list-heading">
+            <div>
+                <h2 id="task-list-heading">Today's list</h2>
+                <p>5 tasks planned</p>
+            </div>
+
+            <nav aria-label="Filter tasks">
+                <button type="button" aria-pressed="true">All</button>
+                <button type="button" aria-pressed="false">Active</button>
+                <button type="button" aria-pressed="false">Completed</button>
+            </nav>
+
+            <ul>
+                <li>
+                    <input id="task-1" type="checkbox" checked>
+                    <label for="task-1">Review project notes</label>
+                    <span>Low</span>
+                    <time datetime="2026-12-29">Dec 29</time>
+                    <button type="button" aria-label="Edit Review project notes">Edit</button>
+                    <button type="button" aria-label="Delete Review project notes">Delete</button>
+                </li>
+                <li>
+                    <input id="task-2" type="checkbox">
+                    <label for="task-2">Prepare weekly presentation</label>
+                    <span>High</span>
+                    <time datetime="2026-12-29">Dec 29</time>
+                    <button type="button" aria-label="Edit Prepare weekly presentation">Edit</button>
+                    <button type="button" aria-label="Delete Prepare weekly presentation">Delete</button>
+                </li>
+                <li>
+                    <input id="task-3" type="checkbox">
+                    <label for="task-3">Reply to team messages</label>
+                    <span>Medium</span>
+                    <time datetime="2026-12-30">Dec 30</time>
+                    <button type="button" aria-label="Edit Reply to team messages">Edit</button>
+                    <button type="button" aria-label="Delete Reply to team messages">Delete</button>
+                </li>
+                <li>
+                    <input id="task-4" type="checkbox">
+                    <label for="task-4">Pick up groceries</label>
+                    <span>Low</span>
+                    <time datetime="2026-12-30">Dec 30</time>
+                    <button type="button" aria-label="Edit Pick up groceries">Edit</button>
+                    <button type="button" aria-label="Delete Pick up groceries">Delete</button>
+                </li>
+                <li>
+                    <input id="task-5" type="checkbox">
+                    <label for="task-5">Book dentist appointment</label>
+                    <span>Medium</span>
+                    <time datetime="2026-12-31">Dec 31</time>
+                    <button type="button" aria-label="Edit Book dentist appointment">Edit</button>
+                    <button type="button" aria-label="Delete Book dentist appointment">Delete</button>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>One step at a time. You've got this.</p>
+    </footer>
+</body>
+</html>
