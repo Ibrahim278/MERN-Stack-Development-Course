@@ -3,20 +3,15 @@
 Week 5 introduces server-side routing with Express. A route connects an HTTP
 method and URL path to a handler that processes the request and sends a
 response. The [`01 - Routing Basics`](./01%20-%20Routing%20Basics/) lesson
-covers individual route handlers; [`02 - Express Router`](./02%20-%20Express%20Router/)
-organizes related routes into separate modules; and
-[`03 - Controller Patterns`](./03%20-%20Controller%20Patterns/) separates
-route definitions from request-handling functions;
-[`04 - Request Objects`](./04%20-%20Request%20Objects/) explores the
-information Express makes available on each request;
-[`05 - Response Objects`](./05%20-%20Response%20Objects/) demonstrates how
-Express sends results back to clients; and
-[`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/) shows how to run
-reusable request-processing functions before route controllers; and
-[`07 - Error Handling`](./07%20-%20Error%20Handling/) explains how to identify
-and handle common errors in JavaScript and Express; and
-[`08 - Environment Variables`](./08%20-%20Environment%20Variables/) shows how
-to configure an application outside its source code.
+covers individual handlers; [`02 - Express Router`](./02%20-%20Express%20Router/)
+organizes related routes; [`03 - Controller Patterns`](./03%20-%20Controller%20Patterns/)
+separates route definitions from request handling; [`04 - Request Objects`](./04%20-%20Request%20Objects/)
+and [`05 - Response Objects`](./05%20-%20Response%20Objects/) explore the
+request-response cycle; [`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/)
+demonstrates reusable request processing; [`07 - Error Handling`](./07%20-%20Error%20Handling/)
+covers JavaScript and Express errors; [`08 - Environment Variables`](./08%20-%20Environment%20Variables/)
+shows external configuration; and [`09 - File Uploads`](./09%20-%20File%20Uploads/)
+demonstrates receiving and validating image uploads with Multer.
 
 ## Learning goals
 
@@ -37,6 +32,8 @@ By the end of these lessons, you should be able to:
   error responses with error-handling middleware.
 - Read runtime configuration from environment variables and load local
   development settings with `dotenv`.
+- Receive multipart file uploads, apply upload limits and validation, and
+  store files under generated server-side names.
 
 ## Routing basics
 
@@ -407,6 +404,37 @@ settings; avoid exposing the complete `process.env` object in real routes.
 The lesson's `GET /` route displays the configured app name and environment,
 and `GET /config` displays those values plus the validated port.
 
+## File uploads
+
+HTML forms and clients send files as `multipart/form-data`, rather than JSON.
+Express does not parse uploaded files by itself; the
+[`09 - File Uploads`](./09%20-%20File%20Uploads/) lesson uses Multer
+middleware to handle the multipart request before the route controller runs.
+
+The upload middleware uses Multer's `diskStorage` with a 2 MB per-file size
+limit and accepts JPEG or PNG images. The single-image route accepts one file
+in the `image` field; `POST /upload/photos` accepts up to five files in
+repeated `photos` fields. It creates the `uploads/` directory as needed and
+assigns random server-side filenames. The controller checks file signatures
+after storage and removes files with invalid signatures. Original filenames
+are returned only as metadata and are never used to construct storage paths.
+Multer errors such as file-size limits are converted into clear `400` or
+`413` responses by upload error middleware.
+
+Try the route with curl from the lesson folder:
+
+```bash
+curl -F "image=@/path/to/image.png" http://localhost:3000/api/uploads/image
+```
+
+The example does not expose uploaded files as public static content. MIME
+types are client-provided and can be spoofed, so the example also checks PNG
+or JPEG signature bytes. Signature checks are not complete file validation;
+production applications should decode/validate content with a trusted parser
+and consider malware scanning, quotas, authorization, and storage outside the
+web root. The lesson's `.gitignore` excludes `uploads/` so user files are not
+committed.
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -465,6 +493,14 @@ npm start
 Copy `.env.example` to `.env` in the lesson folder to customize its local
 settings. `npm start` can also read `PORT`, `APP_NAME`, and `NODE_ENV` directly
 from the shell environment.
+
+For file uploads:
+
+```bash
+cd "Week 5/09 - File Uploads"
+npm install express multer
+npm start
+```
 
 Each server listens on port `3000` by default. Run one lesson server at a time,
 or set the `PORT` environment variable to use another port.
