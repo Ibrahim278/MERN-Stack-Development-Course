@@ -14,7 +14,9 @@ Express sends results back to clients; and
 [`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/) shows how to run
 reusable request-processing functions before route controllers; and
 [`07 - Error Handling`](./07%20-%20Error%20Handling/) explains how to identify
-and handle common errors in JavaScript and Express.
+and handle common errors in JavaScript and Express; and
+[`08 - Environment Variables`](./08%20-%20Environment%20Variables/) shows how
+to configure an application outside its source code.
 
 ## Learning goals
 
@@ -33,6 +35,8 @@ By the end of these lessons, you should be able to:
   passes control to the next middleware or route handler.
 - Distinguish syntax, logical, and runtime errors, and centralize Express
   error responses with error-handling middleware.
+- Read runtime configuration from environment variables and load local
+  development settings with `dotenv`.
 
 ## Routing basics
 
@@ -372,6 +376,37 @@ Try these routes while the lesson server is running:
 | `GET` | `/api/errors/async-try-catch` | Catches an awaited rejection and passes it to error middleware with `next(err)`. |
 | Any unmatched request | — | Returns the application's `404` JSON response. |
 
+## Environment variables
+
+Environment variables let an application read configuration from its runtime
+environment instead of hard-coding it in source files. They are useful for
+values that vary between development, testing, and production, such as a
+server port, environment name, or service configuration.
+
+The [`08 - Environment Variables`](./08%20-%20Environment%20Variables/)
+lesson uses Node's `process.env` and the `dotenv` package:
+
+- `process.env.PORT` selects the listening port, with `3000` as the default.
+  The lesson validates that a configured port is an integer from `1` to
+  `65535` and reports invalid configuration rather than silently ignoring it.
+- `process.env.APP_NAME` customizes the app's welcome message.
+- `process.env.NODE_ENV` indicates the runtime environment; the lesson uses
+  `development` if it is not configured.
+- `require('dotenv').config()` loads key/value settings from a local `.env`
+  file into `process.env` during development. Values already provided by the
+  process environment take precedence.
+
+Copy `.env.example` to `.env` to try local configuration. The repository
+ignores `.env` so machine-specific values and secrets are not committed.
+Commit only placeholder examples; do not put real passwords, API keys, or
+other secrets in source code, `.env.example`, or Git history. In deployed
+environments, configure secrets through the platform's environment or secret
+manager. The `/config` example intentionally returns only non-secret lesson
+settings; avoid exposing the complete `process.env` object in real routes.
+
+The lesson's `GET /` route displays the configured app name and environment,
+and `GET /config` displays those values plus the validated port.
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -420,6 +455,16 @@ cd "Week 5/07 - Error Handling"
 npm install
 npm start
 ```
+
+```bash
+cd "Week 5/08 - Environment Variables"
+npm install
+npm start
+```
+
+Copy `.env.example` to `.env` in the lesson folder to customize its local
+settings. `npm start` can also read `PORT`, `APP_NAME`, and `NODE_ENV` directly
+from the shell environment.
 
 Each server listens on port `3000` by default. Run one lesson server at a time,
 or set the `PORT` environment variable to use another port.
