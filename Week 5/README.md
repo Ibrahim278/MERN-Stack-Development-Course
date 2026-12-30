@@ -12,7 +12,9 @@ information Express makes available on each request;
 [`05 - Response Objects`](./05%20-%20Response%20Objects/) demonstrates how
 Express sends results back to clients; and
 [`06 - Custom Middleware`](./06%20-%20Custom%20Middleware/) shows how to run
-reusable request-processing functions before route controllers.
+reusable request-processing functions before route controllers; and
+[`07 - Error Handling`](./07%20-%20Error%20Handling/) explains how to identify
+and handle common errors in JavaScript and Express.
 
 ## Learning goals
 
@@ -29,6 +31,8 @@ By the end of these lessons, you should be able to:
 - Send response bodies, set status codes and headers, and redirect clients.
 - Write middleware that examines or modifies requests, responds early, or
   passes control to the next middleware or route handler.
+- Distinguish syntax, logical, and runtime errors, and centralize Express
+  error responses with error-handling middleware.
 
 ## Routing basics
 
@@ -203,6 +207,171 @@ This illustrates that middleware can be global or attached to a route, and
 that a middleware which sends a response must not call `next()` afterward.
 The example validates input but does not save tasks.
 
+## Error handling
+
+Errors can occur while writing code, while calculating a result, or while the
+application is running. The
+[`07 - Error Handling`](./07%20-%20Error%20Handling/) lesson shows Express
+error middleware and demonstrates how these error categories differ:
+
+- **Syntax errors** violate JavaScript grammar, such as
+  `const total = ;`. The JavaScript parser reports the file and location, and
+  the invalid program or module cannot run. Find the reported line and correct
+  the syntax; Express route error middleware cannot catch a syntax error that
+  prevents the server from starting.
+- **Logical errors** let code run but produce the wrong result. For example,
+  `price - percent` is not the correct way to apply a percentage discount.
+  Tests and checking expected results help locate the faulty calculation.
+  The lesson's discount route uses
+  `price * (percent / 100)` and returns the discount and final price.
+- **Runtime errors** occur during execution, such as trying to use a missing
+  value or an unexpected failure in a route. Synchronous errors thrown by
+  Express handlers and rejected promises in Express 5 are forwarded to
+  error-handling middleware. Call `next(err)` to explicitly pass an error
+  through the middleware chain.
+
+### Error-handling middleware
+
+Express error-handling middleware centralizes how errors become HTTP
+responses. Its four-argument signature, `(err, req, res, next)`, distinguishes
+it from ordinary middleware. Use `next(err)` to transfer control to the next
+error handler; Express skips the remaining ordinary middleware and routes.
+In Express 5, rejected promises from async route handlers are forwarded
+automatically.
+
+### Async errors and `try...catch`
+
+An error thrown inside an `async` function becomes a rejected promise. Express
+5 forwards rejected route-handler promises to error middleware automatically,
+as shown by `GET /api/errors/async`. In older Express versions, or when you
+want to handle an operation explicitly, use `try...catch` around awaited work
+and pass the caught error to `next(err)`:
+
+```js
+async function loadData(req, res, next) {
+    try {
+        const result = await fetchData();
+        res.json(result);
+    } catch (error) {
+        return next(error);
+    }
+}
+```
+
+The lesson's `GET /api/errors/async-try-catch` demonstrates this explicit
+pattern with a rejected promise. Calling `next(error)` transfers control to
+the centralized error middleware; do not send another response after passing
+the error onward. A `try...catch` catches rejected promises only when their
+work is awaited (or their rejection is explicitly handled), so un-awaited
+promises can still become unhandled rejections.
+
+### Custom errors with `AppError`
+
+A custom error class can attach application-specific information to an error.
+The lesson's `middleware/AppError.js` extends JavaScript's built-in `Error`
+with an HTTP status code, so controllers can pass expected failures—such as
+invalid input or a missing item—to error middleware without constructing
+ad-hoc error objects:
+
+```js
+class AppError extends Error {
+    constructor(message, statusCode) {
+        super(message);
+        this.name = 'AppError';
+        this.statusCode = statusCode;
+    }
+}
+
+return next(new AppError('Example item not found.', 404));
+```
+
+The custom error is for expected, operational failures with a safe response
+message and status (typically `4xx`). Unexpected errors remain ordinary
+`Error` objects; the error handler logs them and returns a generic `500`
+instead of exposing internal details. In the lesson, the handler identifies
+these intentional errors with `err instanceof AppError`.
+
+### HTTP errors with the `http-errors` package
+
+The [`http-errors`](https://www.npmjs.com/package/http-errors) package creates
+standard HTTP error objects with a status code and an `expose` flag. It is
+useful when a route needs a common HTTP error such as `400 Bad Request` or
+`404 Not Found`, without defining a new subclass for each status:
+
+```js
+const createHttpError = require('http-errors');
+
+return next(createHttpError(404, 'Example item not found.'));
+```
+
+The lesson uses this package in
+`GET /api/errors/package-errors/items/:id`. Its error middleware recognizes
+package errors with `createHttpError.isHttpError(err)` and returns the message
+only when `err.expose` is true. This prevents internal `5xx` error details
+from being sent to clients. `AppError` remains useful when an application
+needs its own error metadata or custom handling; both approaches ultimately
+flow through the same centralized Express error middleware.
+
+The [`07 - Error Handling`](./07%20-%20Error%20Handling/) app registers its
+handler after routes and the not-found handler:
+
+```js
+app.use((req, res) => {
+    res.status(404).json({ error: 'Route not found' });
+});
+
+app.use(errorHandler);
+```
+
+The 404 handler is ordinary middleware for an unmatched URL, not an error
+handler. By contrast, an error raised by a route or JSON body parser skips
+ordinary route processing and reaches the error handler.
+
+The lesson's `middleware/errorHandler.js` demonstrates the central pattern:
+
+```js
+function errorHandler(err, req, res, next) {
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    if (err instanceof AppError) {
+        return res.status(err.statusCode).json({ error: err.message });
+    }
+
+    if (createHttpError.isHttpError(err) && err.expose) {
+        return res.status(err.statusCode).json({ error: err.message });
+    }
+
+    console.error(err.stack || err);
+    res.status(500).json({ error: 'Internal server error.' });
+}
+```
+
+Expected `AppError` instances provide an intentional status and safe message;
+unexpected errors are logged for server-side diagnosis and receive a generic
+`500 Internal Server Error` response. The lesson separately maps malformed
+JSON to `400 Bad Request`. If a response has already started, `res.headersSent`
+means the handler must pass the error onward instead of trying to send a
+second response.
+
+Error middleware handles failures during request processing. It cannot catch
+a syntax error that stops a JavaScript file from loading, and it cannot
+recognize a logical error that returns an incorrect result without throwing;
+those need syntax diagnostics and tests, respectively.
+
+Try these routes while the lesson server is running:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/errors/discount?price=100&percent=15` | Calculates a 15% discount; invalid values return `400`. |
+| `GET` | `/api/errors/items/1` | Returns the example item; other IDs return `404`. |
+| `GET` | `/api/errors/package-errors/items/1` | Demonstrates an error created with the `http-errors` package; unknown IDs return `404`. |
+| `GET` | `/api/errors/runtime` | Throws a synchronous demonstration error handled as `500`. |
+| `GET` | `/api/errors/async` | Rejects an async handler promise to demonstrate Express 5 error forwarding. |
+| `GET` | `/api/errors/async-try-catch` | Catches an awaited rejection and passes it to error middleware with `next(err)`. |
+| Any unmatched request | — | Returns the application's `404` JSON response. |
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -242,6 +411,12 @@ npm start
 
 ```bash
 cd "Week 5/06 - Custom Middleware"
+npm install
+npm start
+```
+
+```bash
+cd "Week 5/07 - Error Handling"
 npm install
 npm start
 ```
