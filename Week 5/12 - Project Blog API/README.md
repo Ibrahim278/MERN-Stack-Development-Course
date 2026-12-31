@@ -23,12 +23,19 @@ The server listens on port `3000` by default.
 
 | Method | Path | Purpose |
 |---|---|---|
+| `GET` | `/api/blogs` | Returns every blog post using the `getAllBlogs` controller. |
+| `GET` | `/api/posts/all` | Returns every post without filtering or pagination. |
+| `GET` | `/api/posts/search/title?title=AI` | Searches post titles case-insensitively. |
 | `GET` | `/api/posts` | Lists posts with optional search, category, sort, and pagination. |
 | `GET` | `/api/posts/categories` | Lists unique categories. |
 | `GET` | `/api/posts/:id` | Gets one post. |
 | `POST` | `/api/posts` | Creates a post. |
 | `PUT` | `/api/posts/:id` | Replaces editable post fields. |
 | `DELETE` | `/api/posts/:id` | Deletes a post. |
+
+The `GET /api/posts` response includes `count` (and `total`) for all posts
+matching the search and category filters before pagination. `posts.length`
+is only the number returned on the current page.
 
 `GET /api/posts/:id` returns the matching post object. If the ID does not
 exist, it returns status `404` with:
@@ -42,9 +49,15 @@ exist, it returns status `404` with:
 ## Examples
 
 ```bash
+curl http://localhost:3000/api/blogs
+
+curl http://localhost:3000/api/posts/all
+
 curl http://localhost:3000/api/posts
 
 curl "http://localhost:3000/api/posts?query=AI&category=Generative%20AI&page=1&pageSize=3"
+
+curl "http://localhost:3000/api/posts/search/title?title=responsible%20AI"
 
 curl http://localhost:3000/api/posts/categories
 

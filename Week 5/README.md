@@ -592,11 +592,15 @@ handlers:
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/posts` | Lists posts with optional `query`, `category`, `sort`, `page`, and `pageSize`. |
+| `GET` | `/api/posts/search/title?title=AI` | Searches post titles case-insensitively. |
 | `GET` | `/api/posts/categories` | Lists unique blog categories. |
 | `GET` | `/api/posts/:id` | Returns one post. |
 | `POST` | `/api/posts` | Creates a post. |
 | `PUT` | `/api/posts/:id` | Updates an existing post. |
 | `DELETE` | `/api/posts/:id` | Deletes a post. |
+
+The posts-list response includes `count` for all records matching the filters
+before pagination; `posts.length` is the number in the current page.
 
 The [`data/posts.js`](./12%20-%20Project%20Blog%20API/data/posts.js) module holds
 the sample post collection. The
@@ -609,6 +613,8 @@ Try a search and create a post:
 
 ```bash
 curl "http://localhost:3000/api/posts?query=AI&category=All&page=1&pageSize=3"
+
+curl "http://localhost:3000/api/posts/search/title?title=responsible%20AI"
 
 curl -X POST http://localhost:3000/api/posts \
   -H "Content-Type: application/json" \

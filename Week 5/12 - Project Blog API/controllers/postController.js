@@ -8,6 +8,30 @@ function getReadTime(detail) {
     return `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
 }
 
+function getAllBlogs(req, res) {
+    res.json(posts);
+}
+
+const getAll = getAllBlogs;
+
+function searchByTitle(req, res) {
+    const title = typeof req.query.title === 'string'
+        ? req.query.title.trim().toLowerCase()
+        : '';
+
+    if (!title) {
+        return res.status(400).json({
+            error: 'A title query is required.',
+        });
+    }
+
+    const matchingPosts = posts.filter((post) => post.title.toLowerCase().includes(title));
+    res.json({
+        posts: matchingPosts,
+        total: matchingPosts.length,
+    });
+}
+
 function getPosts(req, res) {
     const query = typeof req.query.query === 'string'
         ? req.query.query.trim().toLowerCase()
@@ -36,12 +60,13 @@ function getPosts(req, res) {
         result = [...result].sort((a, b) => b.title.localeCompare(a.title));
     }
 
+    const matchingCount = result.length;
     const requestedPage = Number(req.query.page);
     const requestedPageSize = Number(req.query.pageSize);
     const pageSize = Number.isInteger(requestedPageSize) && requestedPageSize > 0
         ? requestedPageSize
         : 6;
-    const pageCount = Math.max(1, Math.ceil(result.length / pageSize));
+    const pageCount = Math.max(1, Math.ceil(matchingCount / pageSize));
     const page = Number.isInteger(requestedPage) && requestedPage > 0
         ? Math.min(requestedPage, pageCount)
         : 1;
@@ -52,7 +77,8 @@ function getPosts(req, res) {
         page,
         pageSize,
         pageCount,
-        total: result.length,
+        count: matchingCount,
+        total: matchingCount,
     });
 }
 
@@ -168,6 +194,9 @@ function deletePost(req, res) {
 }
 
 module.exports = {
+    getAll,
+    getAllBlogs,
+    searchByTitle,
     getPosts,
     getPostById,
     getCategories,

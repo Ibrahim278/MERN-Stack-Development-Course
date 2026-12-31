@@ -1,5 +1,8 @@
 const express = require('express');
 const {
+    getAll,
+    getAllBlogs,
+    searchByTitle,
     getPosts,
     getPostById,
     getCategories,
@@ -17,6 +20,9 @@ app.get('/', (req, res) => {
     res.json({
         message: 'Project Blog API',
         routes: [
+            'GET /api/blogs',
+            'GET /api/posts/all',
+            'GET /api/posts/search/title?title=...',
             'GET /api/posts',
             'GET /api/posts/categories',
             'GET /api/posts/:id',
@@ -28,6 +34,9 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api/posts/categories', getCategories);
+app.get('/api/posts/all', getAll);
+app.get('/api/blogs', getAllBlogs);
+app.get('/api/posts/search/title', searchByTitle);
 app.get('/api/posts', getPosts);
 app.get('/api/posts/:id', getPostById);
 app.post('/api/posts', createPost);
