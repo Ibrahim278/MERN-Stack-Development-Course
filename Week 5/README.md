@@ -13,7 +13,8 @@ covers JavaScript and Express errors; [`08 - Environment Variables`](./08%20-%20
 shows external configuration; and [`09 - File Uploads`](./09%20-%20File%20Uploads/)
 demonstrates receiving and validating image uploads with Multer;
 [`10 - Input Validation`](./10%20-%20Input%20Validation/) covers manual checks
-and Express Validator.
+and Express Validator; [`11 - Security Best Practices`](./11%20-%20Security%20Best%20Practices/)
+covers Helmet, CORS, and rate limiting.
 
 ## Learning goals
 
@@ -40,6 +41,8 @@ By the end of these lessons, you should be able to:
   processing them.
 - Use Express Validator chains, schemas, sanitizers, `validationResult`, and
   `matchedData` to return structured validation errors.
+- Configure Helmet, CORS, and rate limiting to reduce common web security
+  risks and protect public endpoints.
 
 ## Routing basics
 
@@ -574,6 +577,88 @@ Custom async validators may query a database to check uniqueness or existence.
 They should be bounded by timeouts and should not replace server authorization,
 database constraints, or race-safe checks for the final write.
 
+## Security best practices
+
+Express applications should use layered controls instead of relying on a
+single security setting. The [`11 - Security Best Practices`](./11%20-%20Security%20Best%20Practices/)
+lesson demonstrates:
+
+- **Helmet** sets security-related HTTP headers to reduce risks such as MIME
+  sniffing, clickjacking, and cross-origin information exposure.
+- **CORS** controls which browser origins may read responses. Prefer an explicit
+  allowlist over `origin: '*'` when credentials or private data are involved.
+- **Rate limiting** limits repeated requests from a client to reduce abuse,
+  brute-force attempts, and accidental traffic spikes.
+
+Install the middleware packages and start the lesson:
+
+```bash
+cd "Week 5/11 - Security Best Practices"
+npm install
+npm start
+```
+
+Helmet should usually be registered before application routes:
+
+```js
+const helmet = require('helmet');
+
+app.use(helmet());
+```
+
+Configure CORS with an origin allowlist rather than enabling every origin:
+
+```js
+const cors = require('cors');
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+            callback(null, true);
+            return;
+        }
+
+        callback(new Error('Origin is not allowed by CORS.'));
+    },
+    methods: ['GET', 'POST'],
+    credentials: true,
+}));
+```
+
+Register a limiter on routes that need protection:
+
+```js
+const { rateLimit } = require('express-rate-limit');
+
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+});
+
+app.use('/api', limiter);
+```
+
+Try the lesson routes:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/security` | Confirms the active security middleware configuration. |
+| `GET` | `/api/security/headers` | Returns a response with Helmet security headers. |
+| `GET` | `/api/security/limited` | Demonstrates a route protected by rate limiting. |
+| `POST` | `/api/security/login` | Demonstrates stricter limiting for a login-like endpoint. |
+
+The lesson's in-memory limiter is suitable for learning and one-process
+applications. Production deployments should use a shared, persistent store
+such as Redis and should account for trusted reverse proxies. Trusting the
+rightmost forwarded IP alone is not sufficient; configure Express proxy trust
+only for proxies you control.
+
+Security middleware is defense in depth. It does not replace authentication,
+authorization, input validation, secure cookies, password hashing, HTTPS,
+dependency updates, secret management, logging, or regular security reviews.
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -646,6 +731,14 @@ For input validation:
 ```bash
 cd "Week 5/10 - Input Validation"
 npm install express express-validator
+npm start
+```
+
+For security best practices:
+
+```bash
+cd "Week 5/11 - Security Best Practices"
+npm install
 npm start
 ```
 
