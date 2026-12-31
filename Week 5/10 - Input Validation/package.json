@@ -1,0 +1,15 @@
+{
+  "name": "10---input-validation",
+  "version": "1.0.0",
+  "description": "Manual and Express Validator input validation lesson",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-validator": "^7.3.1"
+  }
+}

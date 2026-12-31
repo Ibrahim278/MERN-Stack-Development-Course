@@ -11,7 +11,9 @@ request-response cycle; [`06 - Custom Middleware`](./06%20-%20Custom%20Middlewar
 demonstrates reusable request processing; [`07 - Error Handling`](./07%20-%20Error%20Handling/)
 covers JavaScript and Express errors; [`08 - Environment Variables`](./08%20-%20Environment%20Variables/)
 shows external configuration; and [`09 - File Uploads`](./09%20-%20File%20Uploads/)
-demonstrates receiving and validating image uploads with Multer.
+demonstrates receiving and validating image uploads with Multer;
+[`10 - Input Validation`](./10%20-%20Input%20Validation/) covers manual checks
+and Express Validator.
 
 ## Learning goals
 
@@ -34,6 +36,10 @@ By the end of these lessons, you should be able to:
   development settings with `dotenv`.
 - Receive multipart file uploads, apply upload limits and validation, and
   store files under generated server-side names.
+- Validate route parameters, query values, and JSON request bodies before
+  processing them.
+- Use Express Validator chains, schemas, sanitizers, `validationResult`, and
+  `matchedData` to return structured validation errors.
 
 ## Routing basics
 
@@ -435,6 +441,139 @@ and consider malware scanning, quotas, authorization, and storage outside the
 web root. The lesson's `.gitignore` excludes `uploads/` so user files are not
 committed.
 
+## Input validation
+
+Input validation checks whether data from a client has the type, format,
+range, and required presence expected by an application. It belongs at the
+API boundary before a handler performs business logic or writes to storage.
+The [`10 - Input Validation`](./10%20-%20Input%20Validation/) lesson separates
+two approaches:
+
+- **Manual validation** checks and normalizes values with JavaScript so
+  students can see the underlying rules. It is useful for small inputs or
+  highly custom rules, but repeated route logic can become difficult to
+  maintain.
+- **Express Validator** adds validation and sanitization middleware around
+  Express request fields. It exposes `validationResult()` for collecting
+  errors and `matchedData()` for returning only validated, sanitized values.
+
+Validation and sanitization serve different purposes:
+
+- Validation decides whether a value is acceptable.
+- Sanitization transforms a value, such as trimming whitespace or normalizing
+  an email address.
+- A valid input is not necessarily trusted; authorization, database constraints,
+  and object-level permissions must still be enforced.
+
+Try these routes while the lesson server is running:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/validation/manual` | Uses JavaScript checks for required fields and an age range. |
+| `POST` | `/api/validation/users` | Uses an Express Validator chain and returns formatted errors. |
+| `POST` | `/api/validation/sanitize` | Trims, normalizes, converts, and escapes submitted values. |
+| `POST` | `/api/validation/custom` | Uses application-specific custom validation rules. |
+| `POST` | `/api/validation/users/schema` | Uses `checkSchema()` for reusable named-field rules. |
+| `GET` | `/api/validation/users/:id` | Validates a numeric path parameter and sanitizes it. |
+| `GET` | `/api/validation/search?term=express&limit=10` | Validates and transforms query parameters. |
+| Any unmatched request | — | Returns the application's `404` JSON response. |
+
+Example registration request:
+
+```bash
+curl -X POST http://localhost:3000/api/validation/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "  Ada Lovelace  ",
+    "email": "ADA@Example.COM",
+    "password": "Secure123",
+    "confirmPassword": "Secure123",
+    "age": "36",
+    "role": "instructor"
+  }'
+```
+
+Invalid requests return `400` with a field name and message for each failed
+rule. Valid requests use `matchedData()` so only registered fields are passed
+to downstream handlers.
+
+### Reusable `validateUser`
+
+The [`validateUser`](./10%20-%20Input%20Validation/middleware/validateUser.js)
+module demonstrates extracting Express Validator rules into named reusable
+middleware. The route applies the complete middleware array:
+
+```js
+router.post('/users', validateUser, (req, res) => {
+    const data = matchedData(req);
+    res.status(201).json({
+        message: 'Express Validator chain passed.',
+        user: data,
+    });
+});
+```
+
+`validateUser` chains rules for the name, email, password, confirmation,
+age, and role fields. Its final middleware calls `validationResult(req)`;
+failed rules produce a `400` response, while successful validation calls
+`next()` and continues to the controller. This pattern keeps route files
+readable and allows the same validation policy to be reused across routes.
+
+### Sanitization
+
+Sanitization transforms accepted input into a consistent representation.
+The [`sanitizeUser`](/Users/ibrahimirfan/Desktop/Extracurricular Courses & Training/Course Content/IT /Virtual University of Pakistan/DigiSkills/Full Stack Development/MERN-Stack-Development-Course/Week 5/10 - Input Validation/middleware/sanitizeUser.js)
+middleware demonstrates `.trim()`, `.normalizeEmail()`, `.toInt()`, and
+`.escape()`. For example, `"  Ada Lovelace  "` becomes `"Ada Lovelace"`,
+`"ADA@Example.COM"` becomes `"ada@example.com"`, `"36"` becomes the number
+`36`, and HTML-sensitive characters are encoded for safe text representations.
+
+Try the sanitization route:
+
+```bash
+curl -X POST http://localhost:3000/api/validation/sanitize \
+  -H "Content-Type: application/json" \
+  -d '{"name":"  Ada Lovelace  ","email":"ADA@Example.COM","age":"36","bio":"  HTML & JavaScript  "}'
+```
+
+Sanitization is not validation and does not replace authorization or output
+encoding. It is best used with validation rules and `matchedData()` so only
+known, transformed fields continue into application code.
+
+### Custom validation
+
+Custom validation uses `.custom()` for rules that have no built-in
+Express Validator equivalent. Its callback receives the submitted value and
+may return `true`, `false`, or a Promise. A callback with `{ req }` can also
+compare fields in the same request:
+
+```js
+body('confirmPassword')
+    .custom((value, { req }) => value === req.body.password)
+    .withMessage('Confirm password must match password.');
+```
+
+The [`customValidation`](./10%20-%20Input%20Validation/middleware/customValidation.js)
+middleware demonstrates:
+
+- Rejecting reserved usernames.
+- Accepting only letters, numbers, and underscores.
+- Preventing a password from containing the username.
+- Requiring password and confirmation values to match.
+- Requiring an integer age of at least `18`.
+
+Try a valid request:
+
+```bash
+curl -X POST http://localhost:3000/api/validation/custom \
+  -H "Content-Type: application/json" \
+  -d '{"username":"ada_learner","password":"Secure123","confirmPassword":"Secure123","age":"36"}'
+```
+
+Custom async validators may query a database to check uniqueness or existence.
+They should be bounded by timeouts and should not replace server authorization,
+database constraints, or race-safe checks for the final write.
+
 ## Run the lesson
 
 Each lesson is a separate Express app. From the repository root, enter the
@@ -499,6 +638,14 @@ For file uploads:
 ```bash
 cd "Week 5/09 - File Uploads"
 npm install express multer
+npm start
+```
+
+For input validation:
+
+```bash
+cd "Week 5/10 - Input Validation"
+npm install express express-validator
 npm start
 ```
 
