@@ -1,0 +1,14 @@
+{
+  "name": "12---project-blog-api",
+  "version": "1.0.0",
+  "description": "Project Blog API lesson based on the Week 4 Blog UI",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

@@ -14,7 +14,8 @@ shows external configuration; and [`09 - File Uploads`](./09%20-%20File%20Upload
 demonstrates receiving and validating image uploads with Multer;
 [`10 - Input Validation`](./10%20-%20Input%20Validation/) covers manual checks
 and Express Validator; [`11 - Security Best Practices`](./11%20-%20Security%20Best%20Practices/)
-covers Helmet, CORS, and rate limiting.
+covers Helmet, CORS, and rate limiting; [`12 - Project Blog API`](./12%20-%20Project%20Blog%20API/)
+connects the Week 4 blog UI to an Express CRUD API.
 
 ## Learning goals
 
@@ -43,6 +44,7 @@ By the end of these lessons, you should be able to:
   `matchedData` to return structured validation errors.
 - Configure Helmet, CORS, and rate limiting to reduce common web security
   risks and protect public endpoints.
+- Build a complete Project Blog API using blog data and controller patterns.
 
 ## Routing basics
 
@@ -577,6 +579,51 @@ Custom async validators may query a database to check uniqueness or existence.
 They should be bounded by timeouts and should not replace server authorization,
 database constraints, or race-safe checks for the final write.
 
+## Project Blog API
+
+The [`12 - Project Blog API`](./12%20-%20Project%20Blog%20API/) lesson continues
+the Project Blog UI from
+[`Week 4 - Project Blog UI`](../Week%204/04%20-%20Project%20Blog%20UI/).
+It uses the UI's post fields and sample content as an in-memory Express API.
+
+The API includes search, category filtering, sorting, pagination, and CRUD
+handlers:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/posts` | Lists posts with optional `query`, `category`, `sort`, `page`, and `pageSize`. |
+| `GET` | `/api/posts/categories` | Lists unique blog categories. |
+| `GET` | `/api/posts/:id` | Returns one post. |
+| `POST` | `/api/posts` | Creates a post. |
+| `PUT` | `/api/posts/:id` | Updates an existing post. |
+| `DELETE` | `/api/posts/:id` | Deletes a post. |
+
+The [`data/posts.js`](./12%20-%20Project%20Blog%20API/data/posts.js) module holds
+the sample post collection. The
+[`postController.js`](./12%20-%20Project%20Blog%20API/controllers/postController.js)
+module handles filtering, pagination, validation, and CRUD operations.
+[`index.js`](./12%20-%20Project%20Blog%20API/index.js) mounts the controller
+functions as Express routes.
+
+Try a search and create a post:
+
+```bash
+curl "http://localhost:3000/api/posts?query=AI&category=All&page=1&pageSize=3"
+
+curl -X POST http://localhost:3000/api/posts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Building a blog API",
+    "body": "An Express API can serve reusable blog content.",
+    "detail": "The controller validates the request and stores the post in memory.",
+    "category": "Web Development"
+  }'
+```
+
+The lesson data resets whenever the server restarts. A production API would
+replace this array with a database and add authentication, authorization,
+validated schemas, and centralized error handling.
+
 ## Security best practices
 
 Express applications should use layered controls instead of relying on a
@@ -738,6 +785,14 @@ For security best practices:
 
 ```bash
 cd "Week 5/11 - Security Best Practices"
+npm install
+npm start
+```
+
+For the Project Blog API:
+
+```bash
+cd "Week 5/12 - Project Blog API"
 npm install
 npm start
 ```
