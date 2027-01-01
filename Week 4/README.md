@@ -23,6 +23,8 @@ By the end of the week, you should be able to:
 - Explain how the call stack and event loop schedule asynchronous callbacks.
 - Set up a basic Express server and define route handlers.
 - Explain middleware order and use Express built-in middleware.
+- Explain how Mongoose schemas and models represent MongoDB documents and
+  provide database operations to a Node.js API.
 
 ## Node.js concepts in the React workflow
 
@@ -336,6 +338,44 @@ app.use(express.static('public'))
 Other middleware can come from npm packages or can be application-specific.
 Third-party packages such as `cors`, `helmet`, or `morgan` are installed
 separately and registered with `app.use()`.
+
+### MongoDB schemas and models with Mongoose
+
+When an Express API stores data in MongoDB, **Mongoose** can provide an
+Object Data Modeling (ODM) layer:
+
+- A **schema** describes a document's expected fields, types, defaults, and
+  validation rules.
+- A **model** is created from a schema and provides methods for working with
+  the corresponding MongoDB collection.
+- An Express route or controller uses the model to query or change documents,
+  then returns an HTTP response. The React app communicates with the API; it
+  should not connect directly to MongoDB.
+
+For example, a student schema defines the expected document shape, and the
+`Student` model provides database methods:
+
+```js
+const mongoose = require('mongoose')
+
+const studentSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, trim: true, lowercase: true },
+  course: { type: String, required: true, trim: true },
+}, { timestamps: true })
+
+const Student = mongoose.model('Student', studentSchema)
+
+async function getStudents() {
+  return Student.find().sort({ createdAt: -1 })
+}
+```
+
+Mongoose schema validation runs when documents are created or saved, but
+applications should still validate incoming requests and handle database
+errors. The Week 4 Blog UI remains a frontend demonstration using local data;
+the runnable Mongoose schema/model example is in
+[`Week 5/14 - Schemas and Models`](../Week%205/14%20-%20Schemas%20and%20Models/).
 
 ### 404 and error middleware
 
