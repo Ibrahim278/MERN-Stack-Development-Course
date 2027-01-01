@@ -18,7 +18,9 @@ covers Helmet, CORS, and rate limiting; [`12 - Project Blog API`](./12%20-%20Pro
 connects the Week 4 blog UI to an Express CRUD API; and
 [`13 - MongoDB Setup`](./13%20-%20MongoDB%20Setup/) connects a Node.js
 application to MongoDB; [`14 - Schemas and Models`](./14%20-%20Schemas%20and%20Models/)
-introduces Mongoose schemas and models.
+introduces Mongoose schemas and models; and
+[`15 - CRUD Operations`](./15%20-%20CRUD%20Operations/) implements a student
+CRUD API with Mongoose.
 
 ## Learning goals
 
@@ -52,6 +54,7 @@ By the end of these lessons, you should be able to:
   understand how Mongoose provides an optional modeling layer.
 - Define Mongoose schemas and models, validate documents, and use model methods
   from Express routes.
+- Implement Create, Read, Update, and Delete API routes backed by MongoDB.
 
 ## Routing basics
 
@@ -862,6 +865,51 @@ server-side `MONGODB_URI`. The lesson's existing `index.js` uses the official
 driver, so the Mongoose example is an alternative approach rather than code
 already wired into that script.
 
+## CRUD operations
+
+The [`15 - CRUD Operations`](./15%20-%20CRUD%20Operations/) lesson builds an
+Express API around the `Student` Mongoose model. CRUD stands for **Create,
+Read, Update, and Delete**—the basic operations for managing persistent
+records:
+
+| CRUD action | HTTP method | Route | Mongoose operation |
+|---|---|---|---|
+| Create | `POST` | `/api/students` | `Student.create()` |
+| Read all | `GET` | `/api/students` | `Student.find()` |
+| Filter | `GET` | `/api/students/filter?course=MERN%20Stack` | `Student.find(filter)` |
+| Read one | `GET` | `/api/students/:id` | `findStudentbyID` calls `Student.findById()` |
+| Update | `PUT` | `/api/students/:id` | Load document, assign fields, then `.save()` |
+| Delete | `DELETE` | `/api/students/:id` | `deleteStudentbyID` calls `Student.findByIdAndDelete()` |
+
+The API validates MongoDB ObjectIds, returns `404` when a student does not
+exist, and returns `400` for invalid request data. The `Student` schema
+provides field-level validation. The lesson keeps the database connection in
+`config/db.js` and the model in `models/Student.js`.
+
+`findStudentbyID` handles the read-one route: it validates the ID, queries the
+Student model, returns `404` when no record exists, and otherwise responds with
+the student document.
+
+`deleteStudentbyID` handles the delete route: it validates the ID, removes the
+matching student with `Student.findByIdAndDelete()`, and returns `404` when no
+student matches.
+
+`findStudentwithFilter` accepts one or more exact-match query filters for
+`name`, `email`, `age`, and `course`. It rejects empty filters, unsupported
+fields, and invalid ages.
+
+Run the lesson:
+
+```bash
+cd "Week 5/15 - CRUD Operations"
+cp .env.example .env
+npm install
+npm start
+```
+
+Set `MONGODB_URI` in `.env` to your local MongoDB or Atlas URI. The `.env`
+file is ignored by Git; do not commit credentials.
+
 ## Security best practices
 
 Express applications should use layered controls instead of relying on a
@@ -1059,6 +1107,18 @@ validation, and value constraints, and the `Student` model backs
 `GET /api/students` and `POST /api/students`. The
 [`config/db.js`](./14%20-%20Schemas%20and%20Models/config/db.js) module reads
 the MongoDB settings and establishes the Mongoose connection.
+
+For CRUD operations:
+
+```bash
+cd "Week 5/15 - CRUD Operations"
+cp .env.example .env
+npm install
+npm start
+```
+
+The CRUD lesson uses its own `.env` configuration and exposes the student
+create, read, update, and delete routes documented above.
 
 Each server listens on port `3000` by default. Run one lesson server at a time,
 or set the `PORT` environment variable to use another port.
