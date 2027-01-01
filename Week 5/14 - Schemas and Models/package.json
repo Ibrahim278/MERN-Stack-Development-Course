@@ -1,0 +1,16 @@
+{
+  "name": "14---schemas-and-models",
+  "version": "1.0.0",
+  "description": "Express and Mongoose schemas and models lesson",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.14.2"
+  }
+}

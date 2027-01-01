@@ -15,7 +15,10 @@ demonstrates receiving and validating image uploads with Multer;
 [`10 - Input Validation`](./10%20-%20Input%20Validation/) covers manual checks
 and Express Validator; [`11 - Security Best Practices`](./11%20-%20Security%20Best%20Practices/)
 covers Helmet, CORS, and rate limiting; [`12 - Project Blog API`](./12%20-%20Project%20Blog%20API/)
-connects the Week 4 blog UI to an Express CRUD API.
+connects the Week 4 blog UI to an Express CRUD API; and
+[`13 - MongoDB Setup`](./13%20-%20MongoDB%20Setup/) connects a Node.js
+application to MongoDB; [`14 - Schemas and Models`](./14%20-%20Schemas%20and%20Models/)
+introduces Mongoose schemas and models.
 
 ## Learning goals
 
@@ -45,6 +48,10 @@ By the end of these lessons, you should be able to:
 - Configure Helmet, CORS, and rate limiting to reduce common web security
   risks and protect public endpoints.
 - Build a complete Project Blog API using blog data and controller patterns.
+- Connect a Node.js application to MongoDB with the official driver and
+  understand how Mongoose provides an optional modeling layer.
+- Define Mongoose schemas and models, validate documents, and use model methods
+  from Express routes.
 
 ## Routing basics
 
@@ -790,6 +797,71 @@ authentication, authorization, and business rules. Store the connection URI
 in server-side environment configuration or a secret manager, never in
 frontend code or a public environment variable.
 
+## MongoDB setup and Mongoose
+
+The [`13 - MongoDB Setup`](./13%20-%20MongoDB%20Setup/) lesson demonstrates
+connecting from Node.js with the official MongoDB driver. Its `index.js` reads
+`MONGODB_URI` and the optional `MONGODB_DB` from environment variables,
+connects with `MongoClient`, and sends a `ping` command to check the connection.
+
+Run the lesson from its folder:
+
+```bash
+cd "Week 5/13 - MongoDB Setup"
+npm install
+npm start
+```
+
+The ignored local `.env` file should contain key-value settings, not JavaScript
+code:
+
+```env
+MONGODB_URI=mongodb+srv://<username>:<encoded-password>@<cluster-host>/<database>
+MONGODB_DB=mernCourse
+```
+
+Replace the placeholders with the connection details from MongoDB Atlas or
+your local MongoDB server. URL-encode special characters in the password.
+Never commit `.env` or expose database credentials to the React client.
+
+### Official driver and Mongoose
+
+The official `mongodb` driver provides direct access to collections and
+operations such as `find()`, `insertOne()`, and `updateOne()`. It is a good
+choice when you want direct control over database queries and document
+operations.
+
+**Mongoose** is an Object Data Modeling (ODM) library built on the MongoDB
+Node.js driver. It adds schemas, models, type casting, validation, and model
+methods. A schema describes the expected shape of documents; a model provides
+the interface for querying and changing a collection.
+
+For example, a Mongoose model for blog posts could look like this:
+
+```js
+const mongoose = require('mongoose');
+
+const postSchema = new mongoose.Schema({
+    title: { type: String, required: true, trim: true },
+    body: { type: String, required: true, trim: true },
+    detail: { type: String, required: true },
+    category: { type: String, required: true, trim: true },
+    author: { type: String, required: true },
+}, { timestamps: true });
+
+const Post = mongoose.model('Post', postSchema);
+
+async function findPostsByCategory(category) {
+    return Post.find({ category });
+}
+```
+
+To experiment with Mongoose, install it in a Node.js app with
+`npm install mongoose`, then connect with `mongoose.connect()` using the same
+server-side `MONGODB_URI`. The lesson's existing `index.js` uses the official
+driver, so the Mongoose example is an alternative approach rather than code
+already wired into that script.
+
 ## Security best practices
 
 Express applications should use layered controls instead of relying on a
@@ -962,6 +1034,31 @@ cd "Week 5/12 - Project Blog API"
 npm install
 npm start
 ```
+
+For MongoDB setup:
+
+```bash
+cd "Week 5/13 - MongoDB Setup"
+npm install
+npm start
+```
+
+For schemas and models:
+
+```bash
+cd "Week 5/14 - Schemas and Models"
+npm install
+npm start
+```
+
+The schemas and models lesson uses Mongoose and reads `MONGODB_URI`,
+`MONGODB_DB`, and `PORT` from its ignored `.env` file. Its sample URI targets
+local MongoDB; change it to your own Atlas URI if using MongoDB Atlas. In
+`index.js`, `StudentSchema` demonstrates required fields, trimming, type
+validation, and value constraints, and the `Student` model backs
+`GET /api/students` and `POST /api/students`. The
+[`config/db.js`](./14%20-%20Schemas%20and%20Models/config/db.js) module reads
+the MongoDB settings and establishes the Mongoose connection.
 
 Each server listens on port `3000` by default. Run one lesson server at a time,
 or set the `PORT` environment variable to use another port.
