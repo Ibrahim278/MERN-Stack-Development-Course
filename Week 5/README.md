@@ -630,6 +630,166 @@ The lesson data resets whenever the server restarts. A production API would
 replace this array with a database and add authentication, authorization,
 validated schemas, and centralized error handling.
 
+## SQL databases vs NoSQL databases
+
+SQL and NoSQL are different data models, not a simple choice between
+"structured" and "unstructured" data. Both can enforce data quality, support
+transactions, and scale; the differences below describe common patterns, not
+absolute rules.
+
+| Aspect | SQL databases | NoSQL document databases |
+|---|---|---|
+| Data model | Related rows in tables | Documents grouped into collections |
+| Structure | Usually define tables and columns ahead of time | Often allow documents with varying fields; applications still define and validate their expected shape |
+| Relationships | Foreign keys and joins are common | Embed related data or reference another document |
+| Queries | SQL supports joins and expressive queries across tables | Query APIs vary by database; document queries often work directly on fields and nested values |
+| Transactions | Commonly support transactions across related records | Capabilities vary; many document databases support transactions, though data modeling may reduce when they are needed |
+| Typical fit | Interconnected data, reporting, and workflows needing relational integrity | Flexible document-shaped data, evolving fields, and access patterns centered on documents |
+
+For example, a blog could use SQL tables for `posts`, `authors`, and
+`categories`, connected by IDs and foreign keys. In a document database, a post
+could be stored as one document with its category and author fields embedded,
+or it could reference separate author and category documents.
+
+Choose based on how the application reads and updates data, its consistency
+and transaction requirements, query patterns, and operational constraints.
+Neither model is universally faster or better, and many systems combine
+relational and document-style storage where appropriate.
+
+### When to use MongoDB
+
+MongoDB may be a good fit when:
+
+- Application data naturally groups into documents, such as blog posts,
+  product catalogs, or user profiles.
+- Fields evolve over time, while the application still validates and
+  consistently manages each document shape.
+- Common operations read or update a document and its closely related data
+  together.
+- The team wants to use JavaScript objects across a Node.js service and a
+  document-oriented database.
+
+Consider a relational database when data has many interconnected relationships,
+queries rely heavily on joins, or the application benefits from relational
+constraints and established reporting workflows. MongoDB supports transactions
+too, but a workload that constantly spans many documents may warrant revisiting
+the data model and comparing database options. Choose by workload and
+operational needs rather than by the popularity of a stack.
+
+## NoSQL concepts
+
+NoSQL databases store and retrieve data using models other than traditional
+relational tables. MongoDB is a document-oriented NoSQL database commonly used
+with the MERN stack. It stores records as BSON documents in collections:
+
+- A **document** is a record made of named fields and values. A blog post can
+  be stored as one document.
+- A **collection** groups related documents, similar in purpose to a table,
+  but documents in a collection can have different fields.
+- A document database has a **flexible schema**, not an absence of structure.
+  Applications should still validate fields and keep document shapes
+  consistent.
+
+### MongoDB hierarchy
+
+MongoDB data is organized from the deployment down to individual values:
+
+```text
+MongoDB deployment (or cluster)
+└── Database
+    └── Collection
+        └── Document
+            └── Field: value
+```
+
+- A **deployment** is a running MongoDB instance or cluster that hosts
+  databases.
+- A **database** groups collections for an application or domain.
+- A **collection** groups related documents, such as `posts`.
+- A **document** is one record in a collection.
+- A **field** is a named value inside a document. Fields can contain scalar
+  values, arrays, or nested documents.
+
+For the blog API, one example path is
+`mernBlog.posts -> document with _id -> title: "Building a blog API"`.
+MongoDB adds an `_id` field to each document if one is not provided; it is the
+document's unique identifier within the collection.
+
+Example blog document:
+
+```json
+{
+  "_id": "generated-by-mongodb",
+  "title": "Building a blog API",
+  "body": "An Express API can serve reusable blog content.",
+  "detail": "A longer article body...",
+  "category": "Web Development",
+  "author": "Ibrahim Irfan",
+  "readTime": "1 min read"
+}
+```
+
+The current Project Blog API keeps these documents in a JavaScript array.
+With MongoDB, the controller would instead call collection/model operations:
+
+| API action | Typical database operation |
+|---|---|
+| List or search | `find()` |
+| Get one by ID | `findOne()` or `findById()` |
+| Create | `insertOne()` or `create()` |
+| Update | `updateOne()` or `findByIdAndUpdate()` |
+| Delete | `deleteOne()` or `findByIdAndDelete()` |
+
+When designing documents, choose between **embedding** related data inside a
+document and **referencing** a separate document by its ID. Embedding can make
+related reads simple, but duplicates data and may cause documents to grow.
+References reduce duplication and suit independently changing or shared
+records, but may require additional queries. Choose based on how the
+application reads and updates its data.
+
+Indexes can speed up common lookups, such as searching by a frequently queried
+field, but they require storage and add work to writes. Add indexes based on
+actual query patterns and verify their performance.
+
+## How MongoDB works with MERN
+
+MongoDB is the data layer in MERN. Each part has a distinct responsibility:
+
+| Technology | Responsibility |
+|---|---|
+| **MongoDB** | Stores application records as BSON documents in collections. |
+| **Express** | Defines API routes and middleware for incoming HTTP requests. |
+| **React** | Renders the user interface and sends requests to the API. |
+| **Node.js** | Runs the server-side JavaScript application, including Express and database access code. |
+
+A typical blog read follows this path:
+
+```text
+React UI
+  -> HTTP request (for example, GET /api/posts)
+  -> Express route and controller running on Node.js
+  -> MongoDB driver or ODM (such as Mongoose)
+  -> MongoDB collection
+  -> JSON response
+  -> React updates the UI
+```
+
+For a write, React sends form data to an API endpoint. The Express controller
+validates and authorizes the request, then uses the MongoDB driver or an ODM
+such as Mongoose to create or update a document. The server returns a JSON
+response that React can use to update the page.
+
+MongoDB stores BSON, while the API commonly exchanges JSON with the browser.
+The driver or ODM handles conversion between database documents and
+JavaScript objects; Express serializes response values as JSON. Mongoose is
+optional: applications can also use the official MongoDB Node.js driver.
+
+The React app should not connect directly to MongoDB. Keeping database access
+on the server protects credentials and lets the API enforce validation,
+authentication, authorization, and business rules. Store the connection URI
+in server-side environment configuration or a secret manager, never in
+frontend code or a public environment variable.
+
 ## Security best practices
 
 Express applications should use layered controls instead of relying on a
