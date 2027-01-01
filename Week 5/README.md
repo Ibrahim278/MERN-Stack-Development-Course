@@ -20,7 +20,9 @@ connects the Week 4 blog UI to an Express CRUD API; and
 application to MongoDB; [`14 - Schemas and Models`](./14%20-%20Schemas%20and%20Models/)
 introduces Mongoose schemas and models; and
 [`15 - CRUD Operations`](./15%20-%20CRUD%20Operations/) implements a student
-CRUD API with Mongoose.
+CRUD API with Mongoose; and
+[`16 - Querying Data`](./16%20-%20Querying%20Data/) practices filtering,
+sorting, and paginating product documents.
 
 ## Learning goals
 
@@ -55,6 +57,8 @@ By the end of these lessons, you should be able to:
 - Define Mongoose schemas and models, validate documents, and use model methods
   from Express routes.
 - Implement Create, Read, Update, and Delete API routes backed by MongoDB.
+- Query product documents with filters, comparison operators, sorting, and
+  pagination.
 
 ## Routing basics
 
@@ -910,6 +914,39 @@ npm start
 Set `MONGODB_URI` in `.env` to your local MongoDB or Atlas URI. The `.env`
 file is ignored by Git; do not commit credentials.
 
+## Querying data
+
+The [`16 - Querying Data`](./16%20-%20Querying%20Data/) lesson uses the
+`Product` Mongoose model to practice MongoDB queries:
+
+| Query pattern | Example |
+|---|---|
+| Match a category | `GET /api/products?category=Electronics` |
+| Use a price range | `GET /api/products?minPrice=50&maxPrice=500` |
+| Query stock | `GET /api/products?inStock=true` |
+| Sort results | `GET /api/products?sortBy=price&order=asc` |
+| Paginate results | `GET /api/products?page=2&limit=5` |
+| Find by ObjectId | `GET /api/products/:id` |
+
+The list endpoint builds a MongoDB filter from an allowlist of query
+parameters and uses `Product.find()` to return all products or
+`Product.find(filter)` to return matching products. It uses `$gte`/`$lte` for
+price comparisons and applies `.sort()`, `.skip()`, and `.limit()` for ordered
+pages. It reports both the current-page count and total matching documents.
+`POST /api/products` lets you create documents to try the queries.
+
+Run the lesson:
+
+```bash
+cd "Week 5/16 - Querying Data"
+cp .env.example .env
+npm install
+npm start
+```
+
+Set `MONGODB_URI` in the lesson's `.env` file to your local MongoDB or Atlas
+URI. Keep credentials out of source control.
+
 ## Security best practices
 
 Express applications should use layered controls instead of relying on a
@@ -1119,6 +1156,18 @@ npm start
 
 The CRUD lesson uses its own `.env` configuration and exposes the student
 create, read, update, and delete routes documented above.
+
+For querying data:
+
+```bash
+cd "Week 5/16 - Querying Data"
+cp .env.example .env
+npm install
+npm start
+```
+
+The querying lesson uses a `Product` model and query parameters for category,
+price range, stock, sort order, and pagination.
 
 Each server listens on port `3000` by default. Run one lesson server at a time,
 or set the `PORT` environment variable to use another port.
